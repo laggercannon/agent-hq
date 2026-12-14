@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="hq-build" content="1797248336">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-UUz6SuWzgw7e97mkz7d5quVsEVxwHYSK6oPKV2dIHyc='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Pro VisioNz HQ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0e1c">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABMElEQVR4nO3asU1DMRSF4d9HrgNCooUewQKgFLQ0bMAEjMMEbEBDSxHBAkT00CIhyAJQk+KhKzs2yvHXPVn32o19/WzDMAzOUusOZ7sH31Ptq8+3pmMS5oQ5YS637vDr6fjX987pkp6EOWFOmEu163hv0X2EMCfMCXMpOufPn1/5zx5ODkNrgjAnzAlzuTTB43xOT2eLRVG8MCfMCXO5dsL3+9lk+/7FaqPxUcKcMCfMCXPCnDAnzOXaCUvrdO06/xdhTpgT5nLv//HehDlhTpjLrc/pozZ9DyHMCXPCXIoGjPcBW0aYE+ZS7YTra8TtdVkdv7qJ3fdHCXPCnDCXau8DSud8dE1YN94JBglzwlxqXecvP14m2+/2jpruE4Q5YU6YS9GAcR6wZYQ59R5Abz/v9ELgWwPbywAAAABJRU5ErkJggg==">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agent HQ">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #07090e; color: #e8ecf4; overflow: hidden;
+    font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+  #wrap { display: flex; height: 100%; }
+  #stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; }
+  canvas { display: block; image-rendering: pixelated; cursor: default; }
+  #panel { width: 360px; flex: none; background: #0c1018; border-left: 2px solid #1d2433; display: flex;
+    flex-direction: column; padding: 16px; gap: 12px; overflow-y: auto; }
+  h1 { margin: 0; font-size: 20px; letter-spacing: 2px; color: #fff; }
+  h1 span { color: #ff3b5c; }
+  .sub { color: #7d8aa3; font-size: 12px; }
+  .row { display: flex; gap: 8px; }
+  .stat { flex: 1; background: #121826; border: 1px solid #222b3d; padding: 8px 10px; }
+  .stat b { display: block; font-size: 18px; color: #fff; }
+  .stat small { color: #7d8aa3; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+  .live { display: inline-block; padding: 2px 8px; font-weight: bold; font-size: 12px; letter-spacing: 1px; }
+  .live.LIVE { background: #ff2448; color: #fff; animation: blink 1s steps(2) infinite; }
+  .live.OFFLINE { background: #1c3b3a; color: #6ff0e0; }
+  .live.UNKNOWN { background: #3a3320; color: #ffd24a; }
+  @keyframes blink { 50% { opacity: .55; } }
+  .card { background: #121826; border: 1px solid #222b3d; padding: 12px; }
+  .card .name { font-weight: bold; font-size: 16px; letter-spacing: 1px; }
+  .card .job { color: #9aa6bd; font-size: 12px; margin: 2px 0 8px; }
+  .pill { display: inline-block; font-size: 11px; padding: 1px 6px; margin-right: 6px; font-weight: bold; letter-spacing: 1px; }
+  .pill.working { background: #1f4fff; } .pill.idle { background: #2a3347; } .pill.sleeping { background: #262a35; color: #8a93a6; }
+  .pill.needs_you { background: #ff2448; } .pill.done { background: #1f8f4a; }
+  .card ul { margin: 8px 0 0; padding-left: 16px; font-size: 12px; color: #c9d1e0; line-height: 1.5; }
+  .times { font-size: 12px; color: #9aa6bd; margin-top: 6px; }
+  .log { background: #05070b; border: 1px solid #1d2433; padding: 8px; font-size: 11.5px; line-height: 1.55; flex: 1; min-height: 140px; overflow-y: auto; }
+  .log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log .t { color: #56627a; margin-right: 6px; }
+  .k-post { color: #c08cff; } .k-done { color: #6dff9e; } .k-working { color: #4fe3ff; }
+  .k-needs_you, .k-failed { color: #ff5c7a; }
+  .hint { color: #56627a; font-size: 12px; }
+  #off { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #ff2448; color: #fff;
+    padding: 6px 12px; font-weight: bold; display: none; }
+  .crew { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+  .crew div { display: flex; gap: 8px; align-items: baseline; padding: 3px 6px; background: #121826; border-left: 3px solid; cursor: pointer; }
+  .crew b { flex: none; width: 82px; } .crew i { font-style: normal; color: #9aa6bd; flex: none; width: 112px; }
+  .crew span { color: #e8ecf4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crew .needs_you span { color: #ff5c7a; } .crew .working span { color: #fff; } .crew .sleeping span { color: #7d8aa3; }
+  .label-h { font-size: 11px; color: #56627a; letter-spacing: 2px; text-transform: uppercase; }
+  /* lounge screen */
+  #tv { position: absolute; background: #000; overflow: hidden; z-index: 3; }
+  #tv video { width: 100%; height: 100%; object-fit: contain; display: none; background: #000; }
+  #tv iframe { border: 0; display: none; }
+  #tvclick { position: absolute; inset: 0; cursor: pointer; background: repeating-linear-gradient(rgba(0,0,0,.16) 0 1px, transparent 1px 3px); }
+  #tv .bar { display: none; }
+  #tv.dark #tvclick::after { content: "click to turn on"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #4a3a5a; font-size: 12px; }
+  #tv.big { inset: 18px; z-index: 4; border: 2px solid #ff7ab0; box-shadow: 0 0 24px rgba(255,122,176,.3); display: flex; flex-direction: column; }
+  #tv.big #tvclick, #tv.live #tvclick { display: none; }
+  #tv.big video, #tv.big iframe { flex: 1; min-height: 0; width: 100%; }
+  #tv.big .bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #160b14; border-bottom: 1px solid #4a2038; }
+  #tv .bar b { flex: 1; font-size: 16px; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tv button { background: #2a1322; color: #ffd9e8; border: 1px solid #6a3050; padding: 5px 10px; font: bold 12px Consolas, monospace; cursor: pointer; }
+  #tv button:hover { background: #42203a; }
+  /* Twitch chat monitor in the lounge (read only) */
+  #chat { position: absolute; z-index: 3; display: flex; flex-direction: column; overflow: hidden; background: #0c0912; color: #e6e0ee; font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.3; }
+  #chat .top { flex: none; display: flex; justify-content: space-between; gap: 6px; padding: 2px 6px; background: #1d1230; color: #c9a0ff; font: bold .88em Consolas, monospace; white-space: nowrap; }
+  #chat .top i { font-style: normal; color: #7d6a99; overflow: hidden; text-overflow: ellipsis; }
+  #chatlist { flex: 1; min-height: 0; overflow-y: auto; padding: 3px 6px; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: #3a2f52 transparent; touch-action: pan-y; }
+  #chatlist div { padding: 1px 0; } #chatlist b { font-weight: 700; } #chatlist img { height: 1.5em; vertical-align: -.35em; }
+  #chatlist .ev { color: #ffd24a; } #chatlist .hint { color: #7d6a99; } #chatlist .bd { font-size: .8em; margin-right: 2px; }
+  /* usage */
+  .use { display: flex; flex-direction: column; gap: 8px; background: #0b1524; border: 1px solid #1e3a5c; padding: 10px; cursor: pointer; }
+  .use .u { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: #9aa6bd; }
+  .use .u b { font-size: 17px; color: #fff; } .use .u span { margin-left: auto; }
+  .use .bar { height: 8px; background: #05070b; border: 1px solid #1e3a5c; margin-top: 3px; }
+  .use .bar i { display: block; height: 100%; background: #3d9bff; }
+  .use .warn b { color: #ffb03a; } .use .warn .bar i { background: #ffb03a; }
+  .use .low b { color: #ff5c7a; } .use .low .bar i { background: #ff2448; }
+  .snd { float: right; width: 40px; height: 34px; background: #121826; color: #fff; border: 1px solid #222b3d; font-size: 16px; cursor: pointer; padding: 0; }
+  /* tabs */
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { flex: 1; background: #121826; color: #7d8aa3; border: 1px solid #222b3d; padding: 7px; font: bold 13px Consolas, monospace;
+    letter-spacing: 2px; cursor: pointer; }
+  .tabs button.on { background: #1b2436; color: #fff; border-bottom: 2px solid #4fe3ff; }
+  .tabs button.brain.on { border-bottom-color: #5cff9d; color: #5cff9d; }
+  .tab { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+  .tab.hide { display: none; }
+  /* brain tab */
+  #bmap { width: 100%; height: 230px; background: #05070b; border: 1px solid #1d3a2c; display: block; cursor: default; }
+  .blog { display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.45; }
+  .blog div { background: #0f1a15; border-left: 3px solid #5cff9d; padding: 5px 8px; color: #d6e6dc; }
+  .blog .d { color: #5c8a70; font-size: 11px; display: block; }
+  .notes { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
+  .notes div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px; background: #121826; cursor: pointer; }
+  .notes div:hover { background: #1b2436; }
+  .notes b { color: #e8ecf4; font-weight: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .notes span { color: #56627a; flex: none; font-size: 11px; }
+  .notes .recent b { color: #5cff9d; } .notes .recent span { color: #5cff9d; }
+  .wl { color: #5cff9d; cursor: pointer; border-bottom: 1px dotted #5cff9d; }
+  .wl.missing { color: #7d8aa3; border-color: #56627a; cursor: default; }
+  /* note reader (over the pixel world) */
+  #reader { position: absolute; inset: 18px; background: rgba(7,10,16,.97); border: 2px solid #5cff9d; box-shadow: 0 0 24px rgba(92,255,157,.25);
+    display: none; flex-direction: column; z-index: 5; }
+  #reader .bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #1d3a2c; background: #0b1410; }
+  #reader .bar b { flex: 1; color: #5cff9d; font-size: 16px; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #reader .bar small { color: #5c8a70; }
+  #reader button { background: #13241b; color: #cfeedd; border: 1px solid #2c5a42; padding: 5px 10px; font: bold 12px Consolas, monospace; cursor: pointer; }
+  #reader button:hover { background: #1c3a2a; }
+  #md { overflow-y: auto; padding: 16px 28px 40px; font-family: "Segoe UI", system-ui, sans-serif; font-size: 15px; line-height: 1.6; color: #dfe6f0; }
+  #md h1, #md h2, #md h3, #md h4 { font-family: Consolas, monospace; color: #fff; margin: 1.1em 0 .4em; letter-spacing: .5px; }
+  #md h1 { font-size: 24px; color: #5cff9d; } #md h2 { font-size: 19px; border-bottom: 1px solid #1d2433; padding-bottom: 3px; } #md h3 { font-size: 16px; }
+  #md code { background: #151c2a; padding: 1px 5px; font-family: Consolas, monospace; font-size: 13px; color: #ffd24a; }
+  #md pre { background: #0c111b; border: 1px solid #1d2433; padding: 10px; overflow-x: auto; }
+  #md pre code { background: none; padding: 0; color: #c9d1e0; }
+  #md blockquote { margin: .6em 0; padding: 4px 12px; border-left: 3px solid #4fe3ff; color: #aeb9cc; background: #0d1420; }
+  #md ul, #md ol { padding-left: 22px; margin: .3em 0; } #md li { margin: 2px 0; }
+  #md table { border-collapse: collapse; margin: .6em 0; font-size: 13.5px; } #md td, #md th { border: 1px solid #263046; padding: 4px 8px; }
+  #md th { background: #151c2a; } #md hr { border: 0; border-top: 1px solid #263046; margin: 1em 0; }
+  #md strong { color: #fff; } #md .url { color: #4fe3ff; } #md .tag { color: #c08cff; }
+  /* daily brief in the reader (same box, news colors) */
+  #reader .bn { display: none; } #reader.news .bn { display: block; } #reader.news #robs, #reader.news #rback { display: none; }
+  #reader .bn:disabled { opacity: .35; cursor: default; }
+  #reader.news { border-color: #4fe3ff; box-shadow: 0 0 24px rgba(79,227,255,.25); } #reader.news .bar { background: #0a141b; border-color: #1b3643; }
+  #reader.news .bar b, #reader.news #md h1 { color: #4fe3ff; } #reader.news .bar small { color: #5f8fa0; }
+  #reader.news button { background: #12222c; color: #d3eef7; border-color: #2a5263; } #reader.news button:hover:enabled { background: #1a3340; }
+  /* check-offs in the daily brief */
+  #reader .chk { display: flex; gap: 12px; align-items: flex-start; max-width: 860px; margin: 8px 0; padding: 10px 12px; background: #101c24; border: 1px solid #2a5263; border-left: 4px solid #ff5c7a; }
+  #reader .chk > div { flex: 1; min-width: 0; } #reader .chk p { margin: 0; } #reader .chk button, #reader .chkall { flex: none; min-height: 40px; min-width: 92px; padding: 6px 10px; }
+  #reader .chk.on { border-left-color: #5cff9d; background: #0c1513; color: #a9b9b2; } #reader .chk.on strong { color: #cfe3da; }
+  #reader .allok { max-width: 860px; padding: 10px 14px; background: #0e2418; border-left: 4px solid #5cff9d; color: #bff5d4; } #reader .dimsec { color: #a9b9b2; }
+  /* MAP BOT's question + the mailbox (same box, each with its own color) */
+  #reader.ask { --rc: #ff9f43; } #reader.mail { --rc: #ff6ad5; }
+  #reader:is(.ask,.mail) { border-color: var(--rc); box-shadow: 0 0 24px color-mix(in srgb, var(--rc) 25%, transparent); } #reader:is(.ask,.mail) :is(#robs,#rback) { display: none; }
+  #reader:is(.ask,.mail) .bar { background: #15101a; border-color: #3a2a3c; } #reader:is(.ask,.mail) .bar b, #reader:is(.ask,.mail) #md h1 { color: var(--rc); } #reader:is(.ask,.mail) .bar small { color: #a894a8; }
+  #reader:is(.ask,.mail) button, .hqb { background: #1d1824; color: #f3e9f1; border: 1px solid color-mix(in srgb, var(--rc) 45%, #222); }
+  #reader:is(.ask,.mail) button:hover, .hqb:hover { background: #2b2235; }
+  #reader:is(.ask,.mail) #md > * { max-width: 760px; } #reader:is(.ask,.mail) #md h1 { margin-top: .2em; }
+  .hqb { display: inline-block; padding: 8px 12px; font: bold 13px Consolas, monospace; text-decoration: none; cursor: pointer; }
+  #reader .opts { display: grid; gap: 8px; margin: 14px 0; }
+  #reader .opts button { text-align: left; padding: 12px 14px; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; border-left-width: 4px; }
+  #reader .opts button b { display: block; font-size: 16px; color: #fff; } #reader .opts button.on { background: #33260f; border-color: var(--rc); }
+  #reader .opts i { font-style: normal; font: bold 11px Consolas, monospace; padding: 1px 6px; margin-right: 6px; background: #15402a; color: #8dffb9; } #reader .opts i.plan { background: #4a2f0c; color: #ffcf94; } #reader .opts i.step { background: #2b2f3c; color: #b9c3d6; }
+  #reader .own, #reader .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; } #reader .acts button { padding: 8px 12px; font-size: 13px; }
+  #reader .own input { flex: 1; min-width: 180px; min-height: 40px; background: #0c0f16; color: #fff; border: 1px solid #4a3a2a; padding: 0 12px; font: 16px "Segoe UI", system-ui, sans-serif; }
+  #reader .dim { color: #a9b2c4; } #reader .warn { background: #2e2410; border-left: 3px solid #ffd24a; padding: 8px 12px; color: #ffe6a3; } #reader .warn.danger { background: #3a0d18; border-color: #ff2448; color: #ffc2cd; }
+  #md details { background: #14111b; border: 1px solid #3a2a3c; margin: 8px 0; } #md summary { padding: 11px 14px; cursor: pointer; } #md summary:hover { background: #1e1827; } #md summary b { color: #fff; font-size: 16px; } #md summary span { display: block; color: #a9b2c4; font-size: 13px; }
+  #md details > div { padding: 2px 14px 14px; } #md .msg { background: #0d1018; border-left: 3px solid #ff6ad5; padding: 8px 12px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; } #md .msg.me { border-color: #4fe3ff; background: #0d1820; } #md .msg.rep { border-color: #5cff9d; background: #0e1a14; }
+  #md .msg small { display: block; color: #a9b2c4; font: bold 12px Consolas, monospace; margin-bottom: 4px; }
+  #sel .rd { margin-top: 10px; width: 100%; padding: 8px; background: #12222c; color: #4fe3ff; border: 1px solid #4fe3ff; font: bold 13px Consolas, monospace; cursor: pointer; }
+  #sel .rd:hover { background: #1a3340; }
+  /* ---------- phone view (works like the Among Us map + spectate camera) ---------- */
+  #mtop, #mnav, #mdock, #mwho { display: none; }
+  .mob, .mob body { overscroll-behavior: none; }
+  .mob { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  .mob body { height: 100dvh; }
+  .mob #wrap { display: grid; grid-template: "top" auto "main" minmax(0,1fr) "nav" auto / minmax(0,1fr); height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  .mob #stage { grid-area: main; display: block; overflow: hidden; background: #06080d; }
+  .mob canvas#c { position: absolute; left: 0; top: 0; touch-action: none; }
+  .mob #mtop { grid-area: top; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #0c1018; border-bottom: 2px solid #1d2433; white-space: nowrap; }
+  .mob #mtop b { font-size: 14px; letter-spacing: 1px; } .mob #mtop b span { color: #ff3b5c; }
+  .mob #mtop .snd { float: none; height: 40px; width: 44px; flex: none; } .mob.land #mtop .snd { height: 34px; }
+  .mob #mtop small { margin-left: auto; color: #9aa6bd; font-size: 12px; }
+  .mob #mnav { grid-area: nav; display: flex; gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: #0c1018; border-top: 2px solid #1d2433; }
+  .mob button { font-family: Consolas, "Courier New", monospace; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+  .mob #mnav button { flex: 1; min-height: 44px; background: #121826; color: #9aa6bd; border: 1px solid #222b3d; border-bottom-width: 3px; font-size: 13px; letter-spacing: 1px; }
+  .mob #mnav button.on { color: #fff; background: #1b2436; border-bottom-color: #4fe3ff; }
+  /* everyone, room by room (under the full map) */
+  .mob #mwho { position: absolute; left: 0; right: 0; bottom: 0; overflow-y: auto; padding: 8px; gap: 6px; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; align-content: start; z-index: 2; background: #07090e; border-top: 2px solid #1d2433; }
+  .mob[data-cam="map"] #mwho { display: grid; }
+  .mob #mwho button { text-align: left; min-height: 54px; padding: 7px 9px; background: #121826; color: #fff; border: 1px solid #222b3d; border-left: 4px solid var(--c); font-size: 13px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .mob #mwho i { font-style: normal; font-size: 12px; font-weight: normal; color: #c9d1e0; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .mob #mwho i.none { color: #7d8aa3; } .mob #mwho .need { color: #ff8a9e; }
+  .mob .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--d); }
+  /* who or what the camera is on */
+  .mob #mdock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; flex-direction: column; background: rgba(8,11,17,.95); border-top: 2px solid #2a3550; }
+  .mob[data-cam="room"] #mdock, .mob[data-cam="follow"] #mdock, .mob[data-cam="free"] #mdock { display: flex; }
+  .mob #mcard { display: flex; align-items: stretch; min-height: 0; }
+  .mob #mcard > button { flex: none; width: 46px; background: none; border: 0; color: #c9d1e0; font-size: 22px; }
+  .mob #mbody { flex: 1; min-width: 0; padding: 10px 0; max-height: 38dvh; overflow-y: auto; font-size: 13px; line-height: 1.45; color: #c9d1e0; }
+  .mob #mbody h2 { margin: 0 0 3px; font-size: 17px; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mob #mbody p { margin: 3px 0; } .mob #mbody ul { margin: 6px 0 0; padding-left: 16px; } .mob #mbody .dim { color: #9aa6bd; }
+  .mob #mbody .go { display: flex; gap: 6px; margin-top: 7px; overflow-x: auto; scrollbar-width: none; } .mob.land #mbody .go { flex-wrap: wrap; }
+  .mob #mbody .go button { flex: none; min-height: 40px; padding: 0 11px; display: inline-flex; align-items: center; gap: 7px; background: #1b2436; color: #fff; border: 1px solid #33405a; font-size: 12.5px; }
+  .mob #mchips { display: flex; gap: 6px; overflow-x: auto; padding: 8px; border-top: 1px solid #1d2433; scrollbar-width: none; }
+  .mob #mchips::-webkit-scrollbar { display: none; }
+  .mob #mchips button { flex: none; min-height: 40px; padding: 0 11px; background: #121826; color: #c9d1e0; border: 1px solid #222b3d; border-bottom: 3px solid var(--c); font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+  .mob #mchips button.on { background: var(--c); color: #07090e; }
+  .mob #mchips .dot { width: 7px; height: 7px; border: 1px solid #07090e; box-sizing: content-box; }
+  /* crew / stats / brain pages */
+  .mob #panel { display: none; grid-area: main; width: auto; border: 0; z-index: 4; min-height: 0; padding: 12px; }
+  .mob[data-sheet="crew"] #panel, .mob[data-sheet="stats"] #panel, .mob[data-sheet="brain"] #panel { display: flex; }
+  .mob #panel > div:first-child, .mob #panel > .tabs, .mob #sel { display: none; }
+  .mob .tab { flex: none; }
+  .mob[data-sheet="crew"] .p-stats, .mob[data-sheet="stats"] .p-crew { display: none; }
+  .mob .crew { gap: 6px; font-size: 13px; }
+  .mob .crew div { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 9px 10px; border-left-width: 4px; }
+  .mob .crew b { width: auto; font-size: 14px; } .mob .crew i { width: auto; text-align: right; } .mob .crew span { grid-column: 1 / -1; white-space: normal; }
+  .mob .log { flex: none; overflow: visible; } .mob .log div { white-space: normal; padding: 3px 0; }
+  .mob .notes div { padding: 11px 10px; font-size: 14px; }
+  .mob #reader { inset: 0; border-width: 2px 0 0; box-shadow: none; } .mob #robs, .mob #rwhen { display: none; } .mob #reader.news .bar { padding: 8px; gap: 6px; } .mob #reader.news .bar b { font-size: 14px; letter-spacing: 0; }
+  .mob #reader button, .mob #tv.big button { min-height: 40px; }
+  .mob #md { padding: 12px 16px 40px; overflow-wrap: anywhere; } .mob #md table { display: block; overflow-x: auto; }
+  .mob #tv, .mob #chat { z-index: 1; } .mob #tv.big { inset: 0; z-index: 6; border: 0; } .mob #tv.big .bar { flex-wrap: wrap; } .mob #tv .bar b { flex-basis: 100%; }
+  .mob #off { z-index: 7; width: 92%; text-align: center; font-size: 13px; }
+  /* phone held sideways: the list / info card sits on the right */
+  .mob.land #wrap { grid-template: "top nav" auto "main main" minmax(0,1fr) / minmax(0,1fr) minmax(0,1.25fr); }
+  .mob.land #mtop { border-bottom: 2px solid #1d2433; padding: 4px 12px; } .mob.land #mnav { border-top: 0; border-bottom: 2px solid #1d2433; padding: 4px 8px; }
+  .mob.land #mnav button { min-height: 36px; }
+  .mob.land #mwho, .mob.land #mdock { left: auto; top: 0; width: 290px; border-top: 0; border-left: 2px solid #1d2433; }
+  .mob.land #mwho { grid-template-columns: 1fr; top: 0 !important; }
+  .mob.land #mcard { flex: 1; } .mob.land #mbody { max-height: none; } .mob.land #mcard > button { width: 40px; }
+
+  body:has(#reader[style*="flex"]) #off { display: none !important; }
+  #md :is([data-check],[data-clear],.own), #robs { display: none !important; } #md [data-pick] { pointer-events: none; }
+  #hqcard { display: none; position: fixed; inset: 0; z-index: 99; align-items: center; justify-content: center; padding: 18px; background: #07090ee6; }
+  #hqcard > div { width: min(420px, 100%); background: #121827; border: 2px solid #4fe3ff; padding: 20px; font-size: 16px; line-height: 1.5; }
+  #hqcard h1 { margin: 0 0 8px; font-size: 22px; color: #4fe3ff; } #hqcard p { margin: 8px 0; } #hqwhy { color: #ffd24a; }
+  #hqcard input { width: 100%; font: inherit; padding: 12px; background: #07090e; color: #fff; border: 1px solid #3a4560; margin: 8px 0; }
+  #hqcard button { font: inherit; font-weight: bold; min-height: 46px; padding: 0 18px; background: #4fe3ff; color: #07090e; border: 0; cursor: pointer; } #hqcard .row { display: flex; gap: 10px; } #hqno { background: #2a3348 !important; color: #fff !important; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="mtop"><b>PRO VISIONZ <span>HQ</span></b><span id="mlive" class="live UNKNOWN">…</span><small id="mclock"></small><button class="snd"></button></div>
+  <div id="mnav"><button data-s="">MAP</button><button data-s="crew">CREW</button><button data-s="stats">STATS</button><button data-s="brain">BRAIN</button></div>
+  <div id="stage"><canvas id="c"></canvas><div id="off">HQ server is off - double-click "Open Agent HQ"</div>
+    <div id="tv"><div class="bar"><b id="tvtitle"></b><button id="tvsound"></button><button id="tvskip">Next video ▶</button>
+      <button id="tvoff"></button><button id="tvclose">✕ Close</button></div>
+      <video id="tvvid" muted playsinline preload="metadata"></video><iframe id="tvlive" allow="autoplay; fullscreen" title="Twitch stream"></iframe><div id="tvclick" title="Click to watch big"></div></div>
+    <div id="chat"><div class="top"><span>STREAM CHAT</span><i id="chatst"></i></div><div id="chatlist"></div></div>
+    <div id="reader"><div class="bar"><button id="rback" title="Back">◀</button><b id="rtitle"></b><small id="rwhen"></small>
+      <button id="bolder" class="bn">◀ Older</button><button id="bnewer" class="bn">Newer ▶</button><button id="robs">Open in Obsidian</button><button id="rclose">✕ Close</button></div><div id="md"></div></div>
+    <div id="mwho"></div>
+    <div id="mdock"><div id="mcard"><button id="mprev" aria-label="Previous">◀</button><div id="mbody"></div><button id="mnext" aria-label="Next">▶</button></div><div id="mchips"></div></div>
+  </div>
+  <div id="panel">
+    <div>
+      <button class="snd"></button><h1>PRO VISIONZ <span>HQ</span></h1>
+      <div class="sub"><span id="clock">…</span> · stream <span id="live" class="live UNKNOWN">…</span></div>
+    </div>
+    <div class="tabs"><button id="t-hq" class="on">HQ</button><button id="t-brain" class="brain">BRAIN</button></div>
+    <div class="tab hide" id="tab-brain">
+      <div class="row">
+        <div class="stat"><small>Notes</small><b id="bn">…</b></div>
+        <div class="stat"><small>Changed today</small><b id="bt">…</b></div>
+      </div>
+      <div class="label-h">Brain map <span style="text-transform:none;letter-spacing:0">(click a dot)</span></div>
+      <canvas id="bmap"></canvas>
+      <div class="label-h">Latest ideas &amp; decisions</div>
+      <div class="blog" id="blog"></div>
+      <div class="label-h">All notes</div>
+      <div class="notes" id="bnotes"></div>
+    </div>
+    <div class="tab" id="tab-hq">
+    <div class="row p-stats">
+      <div class="stat"><small>Next post</small><b id="np">…</b><span class="sub" id="npw"></span></div>
+    </div>
+    <div class="row p-stats">
+      <div class="stat"><small>Posts today</small><b id="pt">…</b></div>
+      <div class="stat"><small>In the queues</small><b id="pl">…</b></div>
+    </div>
+    <div class="label-h p-stats">Claude usage left</div>
+    <div class="use p-stats" id="use"><div class="hint">Checking the water...</div></div>
+    <div id="sel" class="card"><div class="hint">Click a robot to see what it's doing.</div></div>
+    <div class="label-h p-crew">Crew</div>
+    <div class="crew p-crew" id="crew"></div>
+    <div class="label-h p-stats">Activity</div>
+    <div class="log p-stats" id="log"></div>
+    </div>
+  </div>
+</div>
+
+<div id="hqcard" role="dialog" aria-modal="true"></div>
+<script src="online.js"></script>
+<script>
+"use strict";
+const W = 800, H = 400;
+const OX = 24, OY = 36, OY2 = 24, VW = W + 2 * OX, VH = H + OY + OY2;
+const ROOMS = {
+  briefing: { x: 16,  y: 16,  w: 176, h: 128, color: "#4fe3ff", title: "BRIEFING ROOM",
+              stations: [[48,128],[144,128]], walk: [34,90,174,97], pads: [[30,92],[178,92]] },
+  mail:     { x: 320, y: 16,  w: 176, h: 128, color: "#ff6ad5", title: "MAIL ROOM",
+              stations: [[358,128]], walk: [334,62,480,100], pads: [[480,60]] },
+  core:     { x: 208, y: 56,  w: 96,  h: 104, color: "#36e0c8", title: "STREAM BEACON", stations: [], walk: [0,0,0,0], pads: [] },
+  map:      { x: 196, y: 8,   w: 100, h: 48,  color: "#ff9f43", title: "MAP ROOM", stations: [], walk: [208,49,256,49], pads: [], tank: true },
+  idea:     { x: 226, y: 232, w: 60,  h: 48,  color: "#8fb4ff", title: "IDEA LAB", tdx: -9, spot: [271,271], stations: [], walk: [242,264,272,271], pads: [], tank: true },
+  workshop: { x: 16,  y: 160, w: 208, h: 112, color: "#ff9a3c", title: "WORKSHOP",
+              stations: [[62,226],[116,226],[170,226]], walk: [48,238,200,262], pads: [[56,264],[116,264],[176,264]] },
+  tower:    { x: 288, y: 160, w: 208, h: 112, color: "#b07cff", title: "BROADCAST TOWER",
+              stations: [[316,262],[368,262],[420,262],[472,262]], walk: [302,214,486,228], pads: [[316,214],[368,214],[420,214],[472,214]] },
+  brain:    { x: 512, y: 16,  w: 80,  h: 256, color: "#5cff9d", title: "BRAIN",
+              stations: [[552,256]], walk: [526,166,542,204], pads: [[530,258]] },
+  flood:    { x: 16,  y: 288, w: 264, h: 104, color: "#4aa8ff", title: "5-HOUR USAGE", stations: [], walk: [0,0,0,0], pads: [], tank: true },
+  pump:     { x: 288, y: 288, w: 112, h: 104, color: "#4aa8ff", title: "PUMP ROOM", stations: [], walk: [302,362,386,376], pads: [[344,368]] },
+  week:     { x: 408, y: 288, w: 184, h: 104, color: "#3fd0c9", title: "WEEKLY USAGE", stations: [], walk: [0,0,0,0], pads: [], tank: true },
+  lounge:   { x: 608, y: 16,  w: 184, h: 376, color: "#ff7ab0", title: "LOUNGE", stations: [], walk: [0,0,0,0], pads: [], tank: true }
+};
+const NB = { x: 121, y: 22, w: 54, h: 30 };
+const HOLO = [552, 114];
+const view = document.getElementById("c"), vctx = view.getContext("2d");
+const world = document.createElement("canvas"); world.width = VW; world.height = VH;
+const g = world.getContext("2d"); g.translate(OX, OY);
+const bg = document.createElement("canvas"); bg.width = VW; bg.height = VH;
+const b = bg.getContext("2d"); b.translate(OX, OY);
+let S = 2;
+
+const MOB = matchMedia("(max-width: 760px), (max-height: 500px)");
+const fpx = (k, min) => Math.max(MOB.matches ? 10.5 * CAM.dpr : min, Math.round(S * k));
+function resize() {
+  if (MOB.matches) return;
+  const st = document.getElementById("stage");
+  const aw = st.clientWidth - 16, ah = st.clientHeight - 16;
+  let s = Math.min(aw / VW, ah / VH);
+  if (s >= 2) s = Math.floor(s * 2) / 2;
+  S = Math.max(1, s);
+  view.width = Math.round(VW * S); view.height = Math.round(VH * S);
+  view.style.width = view.width / devicePixelRatio + "px"; view.style.height = view.height / devicePixelRatio + "px";
+  if (devicePixelRatio !== 1) { view.width = Math.round(VW * S * devicePixelRatio); view.height = Math.round(VH * S * devicePixelRatio); S *= devicePixelRatio; }
+}
+addEventListener("resize", resize);
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function R(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); }
+function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+  return `rgb(${m(n >> 16 & 255)},${m(n >> 8 & 255)},${m(n & 255)})`; }
+function drawBackground() {
+  const r = rng(7);
+  R(b, -OX, -OY, VW, VH, "#06080d");
+  for (let x = 0; x < W; x += 16) R(b, x, 0, 1, H, "#0a0d14");
+  for (let y = 0; y < H; y += 16) R(b, 0, y, W, 1, "#0a0d14");
+  for (let i = 0; i < 90; i++) R(b, r() * W, r() * H, 1, 1, r() < .2 ? "#2a3550" : "#141a28");
+  drawTrack();
+  corridor(192, 96, 16, 16, "h"); corridor(304, 96, 16, 16, "h");
+  corridor(248, 160, 16, 72, "v"); corridor(224, 216, 24, 16, "h"); corridor(264, 216, 24, 16, "h");
+  corridor(496, 96, 16, 16, "h"); corridor(496, 216, 16, 16, "h");
+  corridor(300, 272, 16, 16, "v");
+  corridor(592, 216, 16, 16, "h");
+
+  for (const [id, rm] of Object.entries(ROOMS)) room(id, rm);
+  const P = ROOMS;
+  R(b, 34, 24, 82, 24, "#0b0f16"); R(b, 35, 25, 80, 22, "#0e1a22");
+  R(b, NB.x, NB.y, NB.w, NB.h, "#3d2a1a"); R(b, NB.x, NB.y, NB.w, 1, "#7a5638"); R(b, NB.x + 2, NB.y + 2, NB.w - 4, NB.h - 4, "#8a6238");
+  for (let i = 0; i < 60; i++) R(b, NB.x + 2 + r() * (NB.w - 5), NB.y + 2 + r() * (NB.h - 5), 1, 1, r() < .5 ? "#9c7246" : "#755230");
+  R(b, 86, 64, 36, 16, "#2a3244"); R(b, 88, 62, 32, 16, "#3a4560"); R(b, 90, 64, 28, 12, "#44506e");
+  for (const [cx, cy] of [[82,66],[124,66],[96,82],[110,82]]) R(b, cx, cy, 5, 5, "#232a3a");
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) {
+    const x = 332 + i * 10, y = 26 + j * 8; R(b, x, y, 9, 7, "#1a1f2c"); R(b, x + 1, y + 1, 7, 5, "#0d1018");
+    if (r() < .55) R(b, x + 2, y + 2, 5, 3, "#e9e2d0");
+  }
+  R(b, 436, 28, 26, 30, "#6a1f55"); R(b, 438, 30, 22, 26, "#a12f80"); R(b, 442, 36, 14, 3, "#2a0b22"); R(b, 462, 32, 3, 10, "#ff3b5c");
+  R(b, 404, 116, 86, 10, "#20242e");
+  R(b, 240, 96, 32, 32, "#141a26"); R(b, 242, 98, 28, 28, "#1d2534"); R(b, 246, 102, 20, 20, "#0c1119");
+  for (const [x, y] of [[222,70],[286,70],[222,144],[286,144]]) { R(b, x, y, 6, 6, "#1d2534"); R(b, x + 2, y + 2, 2, 2, "#36e0c8"); }
+  R(b, 26, 166, 40, 34, "#3a3f4a"); R(b, 28, 168, 36, 30, "#4a505d"); R(b, 34, 180, 24, 14, "#120a08");
+  R(b, 40, 160, 8, 8, "#3a3f4a"); R(b, 41, 156, 6, 5, "#2a2e36");
+  R(b, 104, 174, 48, 12, "#5a3e28"); R(b, 104, 174, 48, 3, "#7a5638"); R(b, 108, 170, 6, 4, "#9aa6bd"); R(b, 134, 169, 10, 5, "#c94a3a");
+  for (const [x, y] of [[26,236],[38,246],[26,250]]) { R(b, x, y, 11, 10, "#6b4a2b"); R(b, x, y + 4, 11, 1, "#4a321d"); R(b, x + 5, y, 1, 10, "#4a321d"); }
+  R(b, 192, 164, 24, 8, "#2c3340"); R(b, 184, 198, 34, 14, "#1d3a55"); R(b, 182, 196, 38, 2, "#2c3340"); R(b, 182, 212, 38, 2, "#2c3340");
+  R(b, 378, 194, 28, 16, "#2a2238"); R(b, 380, 196, 24, 12, "#3a2f52");
+  R(b, 391, 168, 2, 28, "#6b5a8f"); R(b, 386, 176, 12, 1, "#6b5a8f"); R(b, 388, 184, 8, 1, "#6b5a8f");
+  R(b, 462, 170, 20, 4, "#9aa6bd"); R(b, 464, 174, 16, 4, "#7d8aa3"); R(b, 470, 178, 4, 10, "#56627a");
+  R(b, 520, 22, 64, 52, "#2a1d14"); R(b, 522, 24, 60, 48, "#140d09");
+  for (const y of [36, 50, 64]) { R(b, 520, y, 64, 3, "#5a3e28"); R(b, 520, y, 64, 1, "#7a5638"); }
+  for (let i = 0; i < 12; i++) { const h = 6 + (i * 7) % 3; R(b, 524 + i * 5, 64 - h, 4, h, ["#2a3347", "#3a2a2a", "#23332a"][i % 3]); }
+  R(b, 532, 120, 40, 34, "#122a1e"); R(b, 534, 122, 36, 30, "#0f2219");
+  for (let i = 0; i < 6; i++) R(b, 536 + i * 6, 124, 2, 26, "#143024");
+  R(b, 542, 142, 20, 8, "#1d2b26"); R(b, 544, 140, 16, 3, "#2f4a3e"); R(b, 546, 138, 12, 2, "#5cff9d");
+  R(b, 566, 226, 2, 8, "#9aa6bd"); R(b, 563, 222, 8, 4, "#ffd24a"); R(b, 562, 226, 10, 1, "#7a5638");
+  for (let i = 0; i < 3; i++) R(b, 566 + i * 6, 208, 5, 8, ["#c94a3a", "#3a62c9", "#ffd24a"][i]);
+  drawUsageRooms();
+  drawLoungeRoom();
+  drawMapRoom();
+  drawIdeaRoom();
+  for (const rm of Object.values(P)) for (const [sx, sy] of rm.stations) {
+    R(b, sx - 9, sy - 23, 18, 9, "#252c3c"); R(b, sx - 9, sy - 23, 18, 2, "#36405a");
+    R(b, sx - 6, sy - 31, 12, 8, "#0b0e14");
+    R(b, sx - 1, sy - 24, 2, 1, "#0b0e14");
+    R(b, sx - 7, sy - 14, 14, 1, hexA(rm.color, .25));
+  }
+  for (const rm of Object.values(P)) for (const [px, py] of rm.pads) { R(b, px - 6, py - 1, 12, 3, "#1a2030"); R(b, px - 5, py, 10, 1, hexA(rm.color, .35)); }
+  for (const rm of Object.values(P)) {
+    if (rm.tank || rm === ROOMS.pump) continue;
+    const spots = rm === ROOMS.brain ? [[rm.x + rm.w - 16, rm.y + rm.h - 16], [rm.x + rm.w - 16, rm.y + 66]]
+                                     : [[rm.x + 8, rm.y + 8], [rm.x + rm.w - 16, rm.y + rm.h - 16]];
+    if (rm.w > 150) spots.push([rm.x + rm.w - 16, rm.y + 8]);
+    for (const [x, y] of spots) plant(x, y, r);
+  }
+}
+
+function corridor(x, y, w, h, dir) {
+  R(b, x, y, w, h, "#1e232d");
+  for (let i = 0; i < (dir === "h" ? w : h); i += 4) dir === "h" ? R(b, x + i, y + 1, 2, h - 2, "#232935") : R(b, x + 1, y + i, w - 2, 2, "#232935");
+  b.save(); b.shadowColor = "#ff6a2a"; b.shadowBlur = 6;
+  if (dir === "h") { R(b, x, y, w, 1, "#ff7a3c"); R(b, x, y + h - 1, w, 1, "#ff7a3c"); }
+  else { R(b, x, y, 1, h, "#ff7a3c"); R(b, x + w - 1, y, 1, h, "#ff7a3c"); }
+  b.restore();
+}
+
+function room(id, rm) {
+  const r = rng(id.length * 97 + rm.x);
+  for (let ty = rm.y; ty < rm.y + rm.h; ty += 8) for (let tx = rm.x; tx < rm.x + rm.w; tx += 8) {
+    const v = 0.85 + r() * 0.25;
+    R(b, tx, ty, 8, 8, shade("#1f2736", v)); R(b, tx, ty, 8, 1, "#171d29"); R(b, tx, ty, 1, 8, "#171d29");
+    if (r() < .05) R(b, tx + 2 + r() * 4, ty + 2 + r() * 4, 2, 1, "#2f8f4a");
+  }
+  R(b, rm.x, rm.y, rm.w, rm.h, hexA(rm.color, .05));
+  const t = 6;
+  R(b, rm.x, rm.y, rm.w, t, "#0d1119"); R(b, rm.x, rm.y + rm.h - t, rm.w, t, "#0d1119");
+  R(b, rm.x, rm.y, t, rm.h, "#0d1119"); R(b, rm.x + rm.w - t, rm.y, t, rm.h, "#0d1119");
+  b.save(); b.shadowColor = rm.color; b.shadowBlur = 8; b.strokeStyle = rm.color; b.lineWidth = 1;
+  b.strokeRect(rm.x + .5, rm.y + .5, rm.w - 1, rm.h - 1); b.restore();
+  b.strokeStyle = hexA(rm.color, .5); b.strokeRect(rm.x + t - .5, rm.y + t - .5, rm.w - 2 * t + 1, rm.h - 2 * t + 1);
+  for (const [cx, cy] of [[rm.x, rm.y], [rm.x + rm.w - 8, rm.y], [rm.x, rm.y + rm.h - 8], [rm.x + rm.w - 8, rm.y + rm.h - 8]]) {
+    R(b, cx, cy, 8, 8, "#0b0e14"); R(b, cx + 2, cy + 2, 4, 4, rm.color);
+  }
+  const doors = { briefing: [[192 - t, 96, t, 16]], mail: [[320, 96, t, 16], [496 - t, 96, t, 16]], map: [[296 - t, 34, t, 18]], core: [[208, 96, t, 16], [304 - t, 96, t, 16], [248, 160 - t, 16, t]],
+                  workshop: [[224 - t, 216, t, 16]], tower: [[288, 216, t, 16], [496 - t, 216, t, 16], [300, 272 - t, 16, t]], pump: [[300, 288, 16, t]], idea: [[268, 232, 12, t]],
+                  brain: [[512, 96, t, 16], [512, 216, t, 16], [592 - t, 216, t, 16]], lounge: [[608, 216, t, 16]] }[id] || [];
+  for (const [x, y, w, h] of doors) R(b, x, y, w, h, "#1e232d");
+}
+
+function plant(x, y, r) {
+  R(b, x + 2, y + 5, 5, 3, "#5a3b2a");
+  for (let i = 0; i < 14; i++) R(b, x + r() * 9 - .5, y + r() * 6 - 1, 1 + (r() < .4), 1, r() < .5 ? "#2f8f4a" : "#46c06a");
+}
+let STATUS = null, lastOk = 0, misses = 0;
+const bots = {};
+let selected = null;
+const BUILD = document.querySelector('meta[name="hq-build"]').content;
+function freshen() {
+  const b = STATUS.build;
+  if (!b || b === BUILD || !/^\d+$/.test(BUILD) || document.getElementById("reader").style.display === "flex") return;
+  try { if (sessionStorage.getItem("hq-tried") === b) return; sessionStorage.setItem("hq-tried", b); } catch (e) { return; }
+  location.reload();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+async function poll() {
+  try {
+    const res = await fetch("/status.json", { cache: "no-store", signal: AbortSignal.timeout(12000) });
+    if (!res.ok) throw 0;
+    STATUS = await res.json(); lastOk = Date.now(); misses = 0;
+    document.getElementById("off").style.display = "none";
+    freshen(); if (STATUS.pc_off) { pcOff(true, STATUS.pc_off); tvSync(); return; } syncBots(); renderPanel(); tvSync(); sndStatus(); if (STATUS.usage && !STATUS.usage.ready) setTimeout(poll, 3000);
+  } catch (e) {
+    if (++misses > 1) pcOff(!ON_PC); else setTimeout(poll, 4000);
+  }
+}
+function pcOff(away, seen) {
+  const off = document.getElementById("off"); off.style.display = "block";
+  off.textContent = away ? "Can't reach your PC. It's probably off or asleep. Turn it on so we can get to work!" : "HQ stopped. Close this window and open Agent HQ again.";
+  off.textContent = seen ? `Your PC is off or asleep. This is the last news, from ${seen}.` : "Can't load the news right now. Check your internet.";
+  if (!seen) return;
+  for (const a of STATUS.agents) { const boss = a.id === "bot-studio"; a.state = boss ? "needs_you" : "sleeping"; a.tag = boss ? "TURN YOUR PC ON" : "PC IS OFF"; }
+  syncBots(); renderPanel(); sndStatus();
+}
+
+function syncBots() {
+  const byRoom = {};
+  for (const a of STATUS.agents) {
+    const rm = ROOMS[a.room]; if (!rm) continue;
+    const idx = (byRoom[a.room] = (byRoom[a.room] || 0) + 1) - 1;
+    let bot = bots[a.id];
+    if (!bot) {
+      const [wx0, wy0, wx1, wy1] = rm.walk;
+      bot = bots[a.id] = { id: a.id, x: wx0 + Math.random() * (wx1 - wx0), y: wy0 + Math.random() * (wy1 - wy0),
+                           tx: null, ty: null, wait: Math.random() * 2, phase: Math.random() * 10 };
+    }
+    bot.a = a; bot.room = rm;
+    bot.station = rm.stations[idx % Math.max(1, rm.stations.length)] || rm.spot || [rm.x + rm.w / 2, rm.y + rm.h / 2];
+    if (rm.stations.length && idx >= rm.stations.length) bot.station = [bot.station[0] - 22, bot.station[1]];
+    bot.pad = rm.pads[idx % Math.max(1, rm.pads.length)] || bot.station;
+  }
+  STATUS.agents.filter(a => !STAY_HOME.has(a.id) && ![IDEA_ID, KART_ID, "bucket-bot"].includes(a.id)).forEach((a, i) => { if (bots[a.id]) bots[a.id].seat = SEATS[i % SEATS.length]; });
+  for (const id of Object.keys(bots)) if (!STATUS.agents.find(a => a.id === id)) delete bots[id];
+}
+const parts = [];
+function spark(x, y, col, vx, vy, life) { parts.push({ x, y, vx, vy, life, max: life, col }); }
+
+function stepBot(bot, dt) {
+  if (bot.id === KART_ID) return stepKart(bot, dt);
+  if (stepTrip(bot, dt)) return;
+  if (bot.id === "bucket-bot") return stepBucket(bot, dt);
+  const st = bot.a.state;
+  let goal = null;
+  if (bot.id === IDEA_ID) bot.reading = false;
+  if (bot.id === IDEA_ID && bot.zone === "brain") {
+    if (bot.x < 546 && Math.abs(bot.y - READ_SIDE[1]) > 1) { walkTo(bot, READ_SIDE[0], READ_SIDE[1], 30, dt); return; }
+    if (walkTo(bot, READ_SEAT[0], READ_SEAT[1], 30, dt)) { bot.moving = false; bot.face = 1; bot.reading = true; }
+    return;
+  }
+  if (st === "working") goal = bot.station;
+  else if (st === "sleeping") goal = bot.pad;
+  else if (st === "needs_you") goal = [bot.station[0], bot.room.walk[1] + 4];
+  if (goal) { bot.tx = goal[0]; bot.ty = goal[1]; }
+  else if (bot.tx === null || (bot.arrived && (bot.wait -= dt) <= 0)) {
+    const [x0, y0, x1, y1] = bot.room.walk;
+    const shared = Object.values(bots).filter(o => o.room === bot.room).length > 1;
+    const lo = shared ? Math.max(x0, bot.station[0] - 12) : x0, hi = shared ? Math.min(x1, bot.station[0] + 12) : x1;
+    bot.tx = lo + Math.random() * (hi - lo); bot.ty = y0 + Math.random() * (y1 - y0);
+    bot.wait = 1.5 + Math.random() * 4; bot.arrived = false;
+  }
+  const dx = bot.tx - bot.x, dy = bot.ty - bot.y, d = Math.hypot(dx, dy);
+  const sp = st === "needs_you" ? 30 : 18;
+  if (d > 0.6) { bot.x += dx / d * Math.min(d, sp * dt); bot.y += dy / d * Math.min(d, sp * dt); bot.moving = true; bot.face = dx < -0.2 ? -1 : dx > 0.2 ? 1 : bot.face; }
+  else { bot.moving = false; bot.arrived = true; }
+}
+const BASE = [
+  "...DDDDDD...",
+  "..DHHHHHHD..",
+  "..DHVVVVHD..",
+  "..DHEVVEHD..",
+  "..DHHHHHHD..",
+  "...DDDDDD...",
+  "..DTTTTTTD..",
+  ".DATTTTTTAD.",
+  ".DATTTTTTAD.",
+  ".DGTTTTTTGD.",
+  "..DTTTTTTD..",
+  "...DPPPPD...",
+];
+const LEGS = [
+  ["...PP..PP...", "...PP..PP...", "..KKK..KKK.."],
+  ["..PP....PP..", "..PP....PP..", ".KKK....KKK."],
+];
+const OUTFITS = {
+  "daily-brief": { T: "#1d2b55", A: "#1d2b55", P: "#141b33", layers: [
+    { x: 5, y: 6, rows: ["WW", "RR", "RR", "RR"], pal: { W: "#ffffff", R: "#e0303a" } },
+    { item: true, x: 10, y: 4, rows: ["NNNNNN", "NkkkkN", "NNNNNN", "NggNgN", "NNNNNN", "NgNggN", "NNNNNN"],
+      pal: { N: "#f2efe6", k: "#1a1e26", g: "#8a93a6" } } ] },
+  "test-checks": { T: "#b59b5a", A: "#b59b5a", P: "#6b5a33", layers: [
+    { x: 0, y: -3, rows: ["...hhhhhh...", "..hhhhhhhh..", "bbbbbbbbbbbb"], pal: { h: "#e3cf93", b: "#a88f55" } },
+    { x: 3, y: 7, rows: ["p....p"], pal: { p: "#8a7440" } },
+    { item: true, x: 10, y: 5, rows: ["kk.kk", "LkkLk", "kk.kk"], pal: { k: "#2a2e36", L: "#9fe2ff" } } ] },
+  "bot-mail": { T: "#2d4fa8", A: "#2d4fa8", P: "#1b2f66", layers: [
+    { x: 0, y: -2, rows: ["...cccccc...", "..cccYcccc..", "..kkkkkkkkk."], pal: { c: "#3a62c9", Y: "#ffd24a", k: "#16244f" } },
+    { x: 3, y: 6, rows: ["s.....", ".s....", "..s...", "...s..", "....s."], pal: { s: "#7a5638" } },
+    { x: -1, y: 9, rows: ["bbbb", "bBBb", "bbbb"], pal: { b: "#8a5a32", B: "#c48a4a" } },
+    { item: true, x: 10, y: 6, rows: ["wwwwwr", "wfwwfw", "wwffww", "wwwwww"], pal: { w: "#f5efe0", f: "#b8ae96", r: "#e0303a" } } ] },
+  "bot-studio": { T: "#1b1b1f", A: "#1b1b1f", P: "#2a2a30", layers: [
+    { x: 2, y: -3, rows: ["....n...", "..bbbbb.", "bbbbbbbb"], pal: { b: "#c4202f", n: "#c4202f" } },
+    { x: 4, y: 7, rows: ["rwrr", "rwwr", "rwrr"], pal: { r: "#ff0000", w: "#ffffff" } },
+    { item: true, x: 10, y: 4, rows: ["kwkwkw", "wkwkwk", "kkkkkk", "kwwwwk", "kwkkwk", "kkkkkk"], pal: { k: "#111114", w: "#f2f2f2" } } ] },
+  "content-roadmap-refresh": { T: "#5f7a3a", A: "#5f7a3a", P: "#4a3a28", layers: [
+    { x: -1, y: -3, rows: ["....hhhhhh....", "...hhhhhhhh...", "...kkkkkkkk...", "bbbbbbbbbbbbbb"], pal: { h: "#9a6a3a", k: "#ff9f43", b: "#7a5028" } },
+    { x: 4, y: 7, rows: ["Y"], pal: { Y: "#ffd24a" } },
+    { item: true, x: 9, y: 4, rows: ["mmmmmmmm", "mmmmmrmr", "mgmmmmrm", "mmmdmrmr", "mmdmdmmm", "mdmmmmgm", "mmmmmmmm"],
+      pal: { m: "#f0dfb4", d: "#6b4a2b", r: "#e0303a", g: "#7ab05a" } } ] },
+  "bot-pink": { T: "#ffc2d6", A: "#ffc2d6", P: "#5a3a7a", layers: [
+    { x: 6, y: -2, rows: ["bb.bb", ".bbb.", "bb.bb"], pal: { b: "#ff2f8a" } },
+    { x: 5, y: 7, rows: ["h.h", "hhh", ".h."], pal: { h: "#ff2f8a" } },
+    { item: true, x: 10, y: 4, rows: ["kkk", "kpk", "kpk", "kpk", "kkk"], pal: { k: "#15151c", p: "#ff9ac0" }, screen: "p" } ] },
+  "bot-hoodie": { T: "#20242c", A: "#20242c", P: "#3a4050", layers: [
+    { x: 0, y: -2, rows: ["...cccccc...", "kkcccccccc.."], pal: { c: "#7dffb0", k: "#3f8f63" } },
+    { x: 6, y: 7, rows: ["..m", "..m", "mmm"], pal: { m: "#fe2c55" } },
+    { x: 5, y: 7, rows: ["..n", "..n", "nnn"], pal: { n: "#25f4ee" } },
+    { item: true, x: 10, y: 2, rows: [".ooo.", "oMMMo", "oMmMo", "oMMMo", "oMMMo", ".ooo.", "..o..", ".o..."], pal: { o: "#d9b44a", M: "#a6e8ff", m: "#ffffff" } } ] },
+  "bot-robe": { T: "#4a2a7a", A: "#4a2a7a", P: "#4a2a7a", layers: [
+    { x: 0, y: -1, rows: ["..hhhhhhhh..", ".hhhhhhhhhh.", ".hh......hh.", ".hh......hh.", ".hh......hh.", ".hhh....hhh."], pal: { h: "#5b3596" } },
+    { x: 2, y: 11, rows: ["hhhhhhhh", "hhhhhhhh", ".hhhhhh."], pal: { h: "#4a2a7a" } },
+    { x: 2, y: 10, rows: ["gggggggg"], pal: { g: "#ffd24a" } },
+    { x: 4, y: 7, rows: [".s.", "sss", ".s."], pal: { s: "#e6b3ff" } },
+    { item: true, x: 9, y: -4, rows: [".oo.", "oOOo", ".oo.", "..s.", "..s.", "..s.", "..s.", "..s.", "..s.", "..s.", "..s.", "..s.", "..s.", "..s.", "..s.", "..s.", "..s.", "..s."],
+      pal: { o: "#c08cff", O: "#ffffff", s: "#6b4a2b" }, glow: "#c08cff" } ] },
+  "render-bot": { T: "#5a5f6a", A: "#5a5f6a", P: "#3a3f4a", layers: [
+    { x: 2, y: 1, rows: ["kkkkkkkk"], pal: { k: "#1a1e26" } },
+    { x: 3, y: 2, rows: ["oo..oo", "oo..oo"], pal: { o: "#ffb03a" } },
+    { x: 3, y: 6, rows: ["a....a", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa", "aaaaaa"], pal: { a: "#7a4a28" } },
+    { item: true, x: 10, y: 4, rows: [".fff.", "fFfFf", "fffff", "fFfFf", ".fff."], alt: [".fff.", "ffFff", "fFfFf", "ffFff", ".fff."],
+      pal: { f: "#c9d1e0", F: "#1a1e26" } } ] },
+  "edit-bot": { T: "#1f8f9a", A: "#1f8f9a", P: "#20303a", layers: [
+    { x: 1, y: -1, rows: [".kkkkkkkk.", "k........k", "k........k", "ee......ee", "ee......ee", "ee......ee"], pal: { k: "#2a2e36", e: "#ff3b5c" } },
+    { item: true, x: 10, y: 4, rows: ["o...o", ".o.o.", "..x..", ".b.b.", "bb.bb"], alt: [".o.o.", ".o.o.", "..x..", ".b.b.", "bb.bb"],
+      pal: { o: "#d9e2f0", x: "#9aa6bd", b: "#ff6a2a" } } ] },
+  "irl-coach": { T: "#c0392b", A: "#ffffff", P: "#1a1a22", layers: [
+    { x: 0, y: -2, rows: ["...cccccc...", "..ccccccccck"], pal: { c: "#ffe14a", k: "#c9a820" } },
+    { x: 5, y: 6, rows: [".l", "l.", "ww"], pal: { l: "#ffffff", w: "#d9e2f0" } },
+    { item: true, x: 10, y: -4, rows: [".kkkr", ".kppk", ".kppk", ".kkkk", "..s..", "..s..", ".s...", ".s...", ".s...", "s....", "s....", "s...."],
+      pal: { k: "#15151c", p: "#4fe3ff", r: "#ff2448", s: "#9aa6bd" }, screen: "p" } ] },
+  "brain-bot": { T: "#7a5a3a", A: "#7a5a3a", P: "#3a2f2a", layers: [
+    { x: 4, y: -3, rows: [".bb.", "bbbb"], pal: { b: "#5cff9d" } },
+    { x: 3, y: 2, rows: ["gggggg", "g.gg.g", "gggggg"], pal: { g: "#e8c070" } },
+    { x: 4, y: 6, rows: ["s..s", ".ss."], pal: { s: "#f2efe6" } },
+    { x: 5, y: 8, rows: ["o", ".", "o"], pal: { o: "#e8c070" } },
+    { item: true, x: 10, y: 4, rows: ["GGGGG", "GwwwG", "GgggG", "GwwwG", "GGGGG", "ppppp"], pal: { G: "#2fbf6e", w: "#eafff2", g: "#1a6b40", p: "#f2efe6" } } ] },
+};
+OUTFITS["bucket-bot"] = { T: "#ffcf33", A: "#ffcf33", P: "#e0a91f", layers: [
+  { x: 0, y: -2, rows: ["...yyyyyy...", "..yyyyyyyy..", "kkkkkkkkkkkk"], pal: { y: "#ffcf33", k: "#d99a1a" } },
+  { x: 5, y: 6, rows: ["bb", "kk", "bb", "kk", "bb"], pal: { b: "#e0a91f", k: "#7a5a10" } },
+  { x: 2, y: 13, rows: ["ggg..ggg", "ggg..ggg"], pal: { g: "#3a62c9" } } ] };
+OUTFITS["idea-lab"] = { T: "#eef2f8", A: "#dfe5ef", P: "#3a4a6b", layers: [
+  { x: 1, y: -3, rows: ["..w.ww.w..", ".wwwwwwww.", "ww......ww"], pal: { w: "#f4f7ff" } },
+  { x: 3, y: 2, rows: ["kkkkkk", "k.kk.k", "kkkkkk"], pal: { k: "#2b3550" } },
+  { x: 5, y: 6, rows: ["bb", "bb", "..", "bb"], pal: { b: "#8fb4ff" } },
+  { item: true, x: 10, y: 5, rows: [".cc..", "pppp.", "pkkp.", "pppp.", "pkpp.", "pppp."], pal: { c: "#9aa6bd", p: "#ffe9a8", k: "#7a5638" } } ] };
+
+function drawBot(bot, t) {
+  const a = bot.a, col = a.color, planning = a.id === KART_ID && bot.mode === "plan" && a.state === "working" && !bot.moving,
+        back = bot.seated || planning;
+  const fx = Math.round(bot.x), fy = Math.round(bot.y) - (bot.seated ? 4 : 0);
+  const working = a.state === "working", riding = kartDriving(bot);
+  if (riding) {
+    drawKart(fx, fy, bot.dir || "R", t, bot, bot.odo);
+    if (selected === a.id) { g.strokeStyle = "#fff"; g.lineWidth = 1; g.strokeRect(fx - 13.5, fy - 25.5, 27, 27); }
+    return;
+  }
+  const bob = (working ? Math.round(Math.sin(t * 8 + bot.phase) * .6) : 0)
+            + (a.state === "needs_you" ? Math.round(Math.abs(Math.sin(t * 6)) * -2) : 0);
+  const x0 = fx - 6, y0 = fy - 15 + bob;
+  const flip = bot.face === -1;
+  const px = (i, j, c) => R(g, x0 + (flip ? 11 - i : i), y0 + j, 1, 1, c);
+  R(g, fx - 5, fy - 1, 10, 2, "rgba(0,0,0,.45)");
+
+  const o = OUTFITS[a.id] || { T: shade(col, .6), A: col, P: "#c9d1e0", layers: [] };
+  const visor = back ? col : a.state === "sleeping" ? "#33405a" : a.state === "needs_you" && Math.floor(t * 4) % 2 ? "#ff2448" : "#e9fbff";
+  const cols = { D: "#0a0c12", H: col, V: visor, E: back ? col : a.state === "sleeping" ? "#33405a" : "#0a0c12",
+                 T: o.T, A: o.A, G: "#c9d1e0", P: o.P, K: "#0f1218" };
+  BASE.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ".") px(i, j, cols[ch]); }));
+  const legs = bot.moving && Math.floor(t * 8 + bot.phase) % 2 ? LEGS[1] : LEGS[0];
+  legs.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ".") px(i, 12 + j, cols[ch]); }));
+
+  for (const L of o.layers) {
+    if (bot.reading && L.item) continue;
+    if (back && (L.item || L.y >= 2)) continue;
+    let rows = L.rows;
+    if (L.alt && working && Math.floor(t * 6) % 2) rows = L.alt;
+    const dy = L.item && working ? (Math.floor(t * 4 + bot.phase) % 2) : 0;
+    rows.forEach((row, j) => [...row].forEach((ch, i) => {
+      if (ch === ".") return;
+      let c = L.pal[ch];
+      if (L.screen === ch && working && Math.random() < .2) c = "#ffffff";
+      if (ch === "r" && L.screen && !(working && Math.floor(t * 2) % 2)) c = "#5a1020";
+      px(L.x + i, L.y + j + dy, c);
+    }));
+    if (L.glow) {
+      const k = (Math.sin(t * 3 + bot.phase) + 1) / 2;
+      g.save(); g.globalAlpha = .25 + k * .35; g.fillStyle = L.glow;
+      g.fillRect(x0 + (flip ? 11 - (L.x + 2) : L.x + 1) - 2, y0 + L.y - 2 + dy, 6, 6); g.restore();
+    }
+  }
+  if (planning) drawPlanner(bot, t);
+  else if (back) {
+    if (a.id === "bot-robe") R(g, x0 + 2, y0 + 1, 8, 5, "#5b3596");
+    const eat = Math.floor(t * 1.3 + bot.phase) % 5 === 0;
+    R(g, x0 + 11, y0 + 5, 5, 6, "#f4f4f4"); R(g, x0 + 12, y0 + 5, 1, 6, "#e0303a"); R(g, x0 + 14, y0 + 5, 1, 6, "#e0303a");
+    R(g, x0 + 11, y0 + 3, 5, 2, "#ffe9a8"); R(g, x0 + (eat ? 10 : 13), y0 + (eat ? 1 : 2), 1, 1, "#fff6d6");
+  } else if (a.id === "bucket-bot" && bot.zone === "pump" && !bot.route) drawBucket(bot, x0, y0, flip);
+  if (selected === a.id) { g.strokeStyle = "#fff"; g.lineWidth = 1; g.strokeRect(x0 - 3.5, y0 - 5.5, 19, 23); }
+  const bx = fx, by = y0 - 6;
+  if (a.state === "needs_you") { R(g, bx - 3, by - 8, 7, 9, "#fff"); R(g, bx - 1, by - 7, 2, 4, "#ff2448"); R(g, bx - 1, by - 2, 2, 1, "#ff2448"); }
+  else if (working && a.id === "idea-lab") drawBulb(bx, by - 1, Math.floor(t * 2) % 4 > 0);
+  else if (working) { for (let i = 0; i < 3; i++) if (Math.floor(t * 4) % 4 > i) R(g, bx - 4 + i * 3, by - 2, 2, 2, col); }
+  else if (a.state === "sleeping") {
+    const k = (t * .6 + bot.phase) % 1;
+    g.fillStyle = hexA("#c9d1e0", 1 - k); const zx = bx + 4 + k * 4, zy = by - k * 8;
+    g.fillRect(zx, zy, 3, 1); g.fillRect(zx + 1, zy + 1, 1, 1); g.fillRect(zx, zy + 2, 3, 1);
+  }
+  else if (a.state === "done") { R(g, bx - 3, by - 3, 1, 1, "#6dff9e"); R(g, bx - 2, by - 2, 1, 1, "#6dff9e"); R(g, bx - 1, by - 3, 1, 1, "#6dff9e"); R(g, bx, by - 4, 1, 1, "#6dff9e"); R(g, bx + 1, by - 5, 1, 1, "#6dff9e"); }
+}
+function agent(id) { return STATUS && STATUS.agents.find(a => a.id === id); }
+function roomBusy(room) { return STATUS && STATUS.agents.some(a => a.room === room && a.state === "working"); }
+
+function drawDynamic(t, dt) {
+  if (STATUS) for (const bot of Object.values(bots)) {
+    if (bot.id === "bucket-bot" || bot.id === KART_ID || bot.id === "idea-lab") continue;
+    const [sx, sy] = bot.station, st = bot.a.state, col = bot.a.color;
+    let c = "#121826";
+    if (st === "working") c = Math.random() < .15 ? "#ffffff" : col;
+    else if (st === "needs_you") c = Math.floor(t * 3) % 2 ? "#ff2448" : "#3a0d18";
+    else if (st !== "sleeping") c = hexA(col, .45);
+    R(g, sx - 5, sy - 30, 10, 6, c);
+    if (st === "working") R(g, sx - 4, sy - 28 + Math.floor(t * 6) % 4, 6, 1, "#0b0e14");
+  }
+  const fast = roomBusy("briefing") ? 14 : 4;
+  g.save(); g.beginPath(); g.rect(36, 26, 78, 20); g.clip();
+  for (let i = 0; i < 9; i++) {
+    const y = 26 + ((i * 5 - t * fast) % 45 + 45) % 45 - 2;
+    const w = 16 + ((i * 37) % 54);
+    R(g, 40, y, w, 2, hexA("#4fe3ff", i % 3 ? .35 : .7));
+  }
+  g.restore();
+
+  drawNewsboard(t);
+  const mailOn = roomBusy("mail");
+  for (let i = 0; i < 22; i++) R(g, 404 + ((i * 4 + (mailOn ? t * 20 : 0)) % 86), 117, 1, 8, "#2c323f");
+  for (let i = 0; i < 4; i++) { const x = 404 + ((i * 22 + (mailOn ? t * 20 : 0)) % 80); R(g, x, 118, 6, 4, "#e9e2d0"); R(g, x + 1, 118, 4, 1, "#c8bfa8"); }
+
+  drawMailbox(t);
+  const live = STATUS && STATUS.live === "LIVE";
+  const bc = live ? "#ff2448" : STATUS && STATUS.live === "UNKNOWN" ? "#ffd24a" : "#36e0c8";
+  const pulse = (Math.sin(t * (live ? 6 : 1.5)) + 1) / 2;
+  g.save(); g.shadowColor = bc; g.shadowBlur = live ? 18 : 10;
+  R(g, 250, 106, 12, 12, hexA(bc, .5 + pulse * .5)); R(g, 253, 109, 6, 6, "#ffffff"); g.restore();
+  const ringN = live ? 3 : 1;
+  for (let i = 0; i < ringN; i++) {
+    const k = ((t * (live ? .8 : .35)) + i / ringN) % 1;
+    g.strokeStyle = hexA(bc, (1 - k) * .8); g.lineWidth = 1;
+    g.beginPath(); g.arc(256, 112, 8 + k * 34, 0, Math.PI * 2); g.stroke();
+  }
+  if (Math.random() < (live ? .6 : .15)) spark(256 + (Math.random() - .5) * 14, 112, bc, (Math.random() - .5) * 6, -8 - Math.random() * 10, 1.4);
+  const rendering = agent("render-bot") && agent("render-bot").state === "working";
+  for (let i = 0; i < (rendering ? 26 : 9); i++) {
+    const fx = 36 + Math.random() * 20, fy = 192 - Math.random() * (rendering ? 11 : 5);
+    R(g, fx, fy, 2, 2, ["#ff3b1f", "#ff7a1f", "#ffc23a", "#fff1a8"][Math.floor(Math.random() * 4)]);
+  }
+  g.save(); g.globalAlpha = rendering ? .22 + Math.random() * .06 : .08;
+  const grd = g.createRadialGradient(46, 196, 2, 46, 196, rendering ? 46 : 26); grd.addColorStop(0, "#ff8a2a"); grd.addColorStop(1, "rgba(255,138,42,0)");
+  g.fillStyle = grd; g.fillRect(0, 150, 110, 110); g.restore();
+  if (Math.random() < (rendering ? .7 : .08)) spark(46 + (Math.random() - .5) * 14, 180, "#ffb03a", (Math.random() - .5) * 20, -18 - Math.random() * 20, .9);
+  if (rendering && Math.random() < .3) spark(46, 154, "#5a5f6a", (Math.random() - .5) * 3, -6, 2.5);
+  for (let i = 0; i < 16; i++) {
+    const y = 172 + ((i * 2 + t * 40) % 26);
+    R(g, 196 + (i * 5) % 16, y, 1, 3, i % 3 ? "#5fb8ff" : "#c9ecff");
+  }
+  R(g, 194, 172, 18, 26, "rgba(60,140,220,.25)");
+  for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; R(g, 200 - k * 12, 204 + i * 2, 6 + k * 24, 1, hexA("#9fd8ff", .6 * (1 - k))); }
+  if (Math.random() < .4) spark(198 + Math.random() * 14, 199, "#c9ecff", (Math.random() - .5) * 14, -6 - Math.random() * 6, .5);
+  const towerBots = STATUS ? STATUS.agents.filter(a => a.room === "tower") : [];
+  const soon = towerBots.some(a => a.state === "working" || (a.next_dt && (new Date(a.next_dt) - Date.now()) < 15 * 60e3));
+  if (Math.floor(t * 2) % 2) R(g, 391, 166, 2, 2, "#ff3b5c");
+  const n = soon ? 3 : 1;
+  for (let i = 0; i < n; i++) {
+    const k = ((t * (soon ? .9 : .3)) + i / n) % 1;
+    g.strokeStyle = hexA("#b07cff", (1 - k) * (soon ? .9 : .45));
+    g.beginPath(); g.arc(392, 168, 4 + k * 40, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+  }
+
+  drawBrainRoom(t);
+  drawPlanMap(t);
+  drawIdeaLab(t);
+  drawUsage(t, dt);
+  drawLounge(t);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 6 * dt;
+    R(g, p.x, p.y, 1, 1, hexA(p.col.startsWith("#") ? p.col : "#ffffff", Math.min(1, p.life / p.max * 1.5)));
+  }
+}
+function drawText(t) {
+  const c = vctx;
+  c.textBaseline = "middle"; c.textAlign = "center";
+  for (const rm of Object.values(ROOMS)) {
+    c.font = `bold ${fpx(3.6, 9)}px Consolas, monospace`;
+    const tx = (rm.x + rm.w / 2 + (rm.tdx || 0)) * S, ty = (rm.y + 3) * S, label = `[ ${rm.title} ]`;
+    const tw = c.measureText(label).width + 10 * S / 3;
+    c.fillStyle = "#0b0e14"; const th = MOB.matches ? fpx(3.6, 9) * 1.2 : 4 * S; c.fillRect(tx - tw / 2, ty - th / 2, tw, th);
+    c.fillStyle = rm.color; c.fillText(label, tx, ty + S * .2);
+  }
+  if (STATUS) {
+    const live = STATUS.live;
+    c.font = `bold ${Math.round(S * 5)}px Consolas, monospace`;
+    c.fillStyle = live === "LIVE" ? "#ff2448" : live === "UNKNOWN" ? "#ffd24a" : "#36e0c8";
+    if (live !== "LIVE" || Math.floor(t * 2) % 2) c.fillText(live === "LIVE" ? "● LIVE" : live, 256 * S, 140 * S);
+  }
+  drawUsageText(c);
+  drawTvText(c, t);
+  const tags = [];
+  for (const bot of Object.values(bots)) {
+    const a = bot.a; if (!a || !a.tag || kartDriving(bot)) continue;
+    tags.push({ bot, a, x: bot.x * S, y: (bot.y + (bot.id === KART_ID ? 13 : bot.zone === "idea" ? -46 : -30)) * S });
+  }
+  tags.sort((p, q) => q.y - p.y);
+  const tagFont = `bold ${fpx(3.1, 9)}px Consolas, monospace`;
+  const nameFont = `bold ${fpx(2.9, 9)}px Consolas, monospace`;
+  const placed = [];
+  const lh = Math.max(MOB.matches ? 12.5 * CAM.dpr : 11, S * 3.9);
+  for (const tg of tags) {
+    c.font = tagFont;
+    tg.txt = tg.bot.reading && tg.a.state !== "needs_you" ? "READING A BOOK" : tg.a.tag;
+    if (tg.bot.seated) while (tg.txt.length > 4 && c.measureText(tg.txt).width + 10 > 55 * S) tg.txt = tg.txt.replace(/.…?$/, "…");
+    const solo = MOB.matches && tg.bot.seated, fh = solo ? lh + 4 : lh * 2 + 4;
+    const w1 = solo ? 0 : c.measureText(tg.txt).width;
+    c.font = nameFont; const w2 = c.measureText(tg.a.name).width;
+    const w = Math.max(w1, w2) + 10;
+    let y = tg.y;
+    for (let tries = 0; tries < 6; tries++) {
+      const hit = placed.find(p => Math.abs(p.x - tg.x) < (p.w + w) / 2 && Math.abs(p.y - y) < (p.fh + fh) / 2);
+      if (!hit) break; y = hit.y - (hit.fh + fh) / 2 - 1;
+    }
+    placed.push({ x: tg.x, y, w, fh });
+    const st = tg.a.state;
+    c.fillStyle = st === "needs_you" ? "rgba(120,10,30,.9)" : "rgba(5,7,11,.85)";
+    c.fillRect(tg.x - w / 2, y - fh / 2, w, fh);
+    c.fillStyle = tg.a.color; c.fillRect(tg.x - w / 2, y - fh / 2, 2, fh);
+    c.font = nameFont; c.fillStyle = st === "needs_you" ? "#fff" : tg.a.color;
+    c.fillText(tg.a.name, tg.x, solo ? y + 1 : y - lh / 2 + 1);
+    if (solo) continue;
+    c.font = tagFont;
+    c.fillStyle = st === "needs_you" ? "#fff" : st === "done" ? "#6dff9e" : st === "working" ? "#ffffff" : st === "sleeping" ? "#7d8aa3" : "#c9d1e0";
+    c.fillText(tg.txt, tg.x, y + lh / 2 + 1);
+  }
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
+const STATE_WORD = { working: "WORKING", idle: "ON STANDBY", sleeping: "ASLEEP", needs_you: "NEEDS YOU", done: "JUST FINISHED" };
+const ROLE = {
+  "daily-brief": "News anchor", "test-checks": "Explorer",
+  "bot-mail": "Mail carrier", "bot-studio": "Director",
+  "bot-pink": "Pink hoodie", "bot-hoodie": "TikTok hoodie", "bot-robe": "Hooded robe",
+  "render-bot": "Blacksmith", "edit-bot": "Headphones", "irl-coach": "Coach",
+  "brain-bot": "Librarian", "content-roadmap-refresh": "Go-kart ranger", "bucket-bot": "Raincoat", "idea-lab": "Lab coat",
+};
+document.getElementById("crew").addEventListener("click", ev => {
+  const d = ev.target.closest("[data-id]"); if (d && MOB.matches) follow(d.dataset.id); else if (d) { selected = d.dataset.id; renderPanel(); }
+});
+
+function renderPanel() {
+  const s = STATUS; if (!s) return;
+  document.getElementById("clock").textContent = s.clock;
+  const lv = document.getElementById("live"); lv.textContent = s.live === "LIVE" ? "LIVE" : s.live; lv.className = "live " + s.live;
+  document.getElementById("np").textContent = s.next_post ? s.next_post.time : "nothing queued";
+  document.getElementById("npw").textContent = s.next_post ? `${s.next_post.in} · ${s.next_post.who} [${s.next_post.label}]` : "";
+  document.getElementById("pt").textContent = s.posts_today;
+  document.getElementById("pl").textContent = s.posts_left;
+  renderUsage(s.usage);
+  const sel = document.getElementById("sel");
+  const a = selected === "core" ? null : s.agents.find(x => x.id === selected);
+  if (selected === "core") {
+    sel.innerHTML = `<div class="name" style="color:#36e0c8">STREAM BEACON</div><div class="job">Checks twitch.tv/itsprovisionzz every 2 minutes.</div>
+      <span class="pill ${s.live === "LIVE" ? "needs_you" : "idle"}">${esc(s.live)}</span>
+      <ul><li>Glows red and pulses when you're live.</li><li>Heavy jobs (renders, downloads) wait while you're live.</li></ul>`;
+  } else if (a) {
+    sel.innerHTML = `<div class="name" style="color:${esc(a.color)}">${esc(a.name)}</div><div class="job">${esc(a.job)}</div>
+      <span class="pill ${esc(a.state)}">${STATE_WORD[a.state] || esc(a.state)}</span><span style="font-size:12px">${esc(a.tag)}</span>
+      <div class="times">Last: ${esc(a.last_run || "—")} · Next: ${esc(a.next_run || "—")}</div>
+      <ul>${a.details.map(d => `<li>${esc(d)}</li>`).join("")}</ul>${botBtn(a) ? `<button class="rd" data-open="${botBtn(a)[0]}">${botBtn(a)[1]}</button>` : ""}`;
+  } else sel.innerHTML = `<div class="hint">Click a robot to see what it's doing.</div>`;
+  document.getElementById("crew").innerHTML = s.agents.map(x => `<div class="${esc(x.state)}" style="border-color:${esc(x.color)}" data-id="${esc(x.id)}">
+    <b style="color:${esc(x.color)}">${esc(x.name)}</b><i>${esc((ROLE[x.id] || "").split(" - ")[0])}</i><span>${esc(x.tag)}</span></div>`).join("");
+  document.getElementById("log").innerHTML = s.events.length
+    ? s.events.map(e => `<div class="k-${esc(e.kind)}"><span class="t">${esc(e.time)}</span>${esc(e.text)}</div>`).join("")
+    : `<div class="hint">Nothing yet today.</div>`;
+}
+function pick(ev) {
+  const rect = view.getBoundingClientRect();
+  const lx = (ev.clientX - rect.left) / rect.width * VW - OX, ly = (ev.clientY - rect.top) / rect.height * VH - OY;
+  let best = null, bd = 1e9;
+  for (const bot of Object.values(bots)) {
+    const d = Math.hypot(bot.x - lx, bot.y - 8 - ly);
+    if (d < (kartDriving(bot) ? 22 : 13) && d < bd) { bd = d; best = bot.a.id; }
+  }
+  if (!best && lx > 432 && lx < 472 && ly > 22 && ly < 62) best = "mailbox";
+  if (!best && inBoard(lx, ly)) best = "news";
+  if (!best && lx > 196 && lx < 296 && ly > 8 && ly < 56) best = "roadmap";
+  if (!best && lx > 226 && lx < 286 && ly > 232 && ly < 280) best = "ideas";
+  if (!best && Math.hypot(lx - 256, ly - 112) < 22) best = "core";
+  if (!best && lx > 518 && lx < 586 && ly > 22 && ly < 156) best = "brainroom";
+  if (!best && lx > 614 && lx < 786 && ly > 120 && ly < 160) best = "tv";
+  if (!best && ly > 288 && ly < 392 && lx > 16 && lx < 592) best = "bucket-bot";
+  return best;
+}
+view.addEventListener("click", ev => {
+  if (MOB.matches) return;
+  const p = pick(ev);
+  if (p === "brainroom") { showTab("brain"); return; }
+  if (p === "tv") { tvOpen(true); return; }
+  if (p === "news") { openBrief(0); return; }
+  if (p === "roadmap") { mOpen("map"); return; }
+  if (p === "mailbox") { openMail(); return; }
+  if ((p === KART_ID || p === MAIL_ID || p === "daily-brief") && needsYou(p)) mOpen(p === KART_ID ? "mapq" : p === MAIL_ID ? "mail" : "brief");
+  if (p === "ideas") { openNote("Idea Lab.md"); return; }
+  selected = p; if (p) showTab("hq"); renderPanel();
+});
+view.addEventListener("mousemove", ev => { if (MOB.matches) return; const p = pick(ev); view.style.cursor = p ? "pointer" : "default"; view.title = p === "news" ? "Read the daily briefs" : p === "roadmap" ? (needsYou(KART_ID) ? "Answer MAP BOT" : "Open the Content Roadmap") : p === "mailbox" ? "Open the mailbox" : p === "ideas" ? "Open the Idea Lab" : ""; });
+const TANKS = { five: { x: 24, y: 300, w: 248, h: 84, lvl: 0, pour: 60 }, week: { x: 416, y: 300, w: 168, h: 84, lvl: 0, pour: 572 } };
+const TAP = [304, 372], DRAIN = [382, 376];
+const usageOf = k => STATUS && STATUS.usage && STATUS.usage[k];
+const secsLeft = u => u && u.reset ? Math.max(0, u.reset - Date.now() / 1000) : 0;
+function timeLeft(s) { const m = Math.floor(s / 60); return m >= 1440 ? `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h` : m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m` : `${m}m`; }
+function resetDay(u) { return new Date((u.reset + 30) * 1000).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }).replace(":00", ""); }
+
+function drawUsageRooms() {
+  for (const k of ["five", "week"]) {
+    const T = TANKS[k];
+    R(b, T.x - 2, T.y - 2, T.w + 4, T.h + 4, "#2c3a52"); R(b, T.x, T.y, T.w, T.h, "#0a111d");
+    for (let y = T.y + 12; y < T.y + T.h; y += 12) R(b, T.x, y, T.w, 1, "#0f1a2b");
+    for (let y = T.y, j = 0; y < T.y + T.h; y += 12, j++) for (let x = T.x + (j % 2 ? 8 : 16); x < T.x + T.w; x += 16) R(b, x, y, 1, 12, "#0f1a2b");
+    for (const p of [25, 50, 75]) { const y = T.y + T.h - Math.round(T.h * p / 100); R(b, T.x, y, 6, 1, "#56718f"); R(b, T.x + T.w - 6, y, 6, 1, "#56718f"); }
+    R(b, T.pour - 5, T.y - 4, 11, 6, "#56627a"); R(b, T.pour - 4, T.y + 2, 9, 3, "#7d8aa3");
+  }
+  const f = TANKS.five, fl = f.y + f.h;
+  R(b, 110, fl - 16, 34, 3, "#7a5638"); R(b, 112, fl - 13, 3, 13, "#5a3e28"); R(b, 139, fl - 13, 3, 13, "#5a3e28");
+  R(b, 118, fl - 28, 16, 10, "#1d2534"); R(b, 119, fl - 27, 14, 8, "#36e0c8"); R(b, 124, fl - 18, 4, 2, "#1d2534");
+  R(b, 152, fl - 10, 9, 2, "#c94a3a"); R(b, 160, fl - 20, 2, 12, "#c94a3a"); R(b, 156, fl - 8, 1, 8, "#56627a");
+  R(b, 206, fl - 36, 2, 36, "#56627a"); R(b, 201, fl - 42, 12, 7, "#ffd24a"); R(b, 202, fl - 2, 10, 2, "#56627a");
+  R(b, 232, fl - 9, 10, 9, "#8a5a32"); for (const [x, y] of [[230,16],[236,20],[241,15],[234,12]]) R(b, x, fl - y, 4, 8, "#2f8f4a");
+  const w = TANKS.week, wl = w.y + w.h;
+  R(b, 440, wl - 14, 26, 14, "#4a4470"); R(b, 438, wl - 22, 8, 22, "#5a5488"); R(b, 460, wl - 22, 8, 22, "#5a5488"); R(b, 449, wl - 8, 8, 8, "#16142a");
+  for (const x of [438, 443, 460, 465, 449, 454]) R(b, x, wl - (x > 446 && x < 458 ? 17 : 25), 3, 3, "#5a5488");
+  for (let x = w.x; x < w.x + w.w; x += 4) R(b, x, wl - 2 - (x % 3 ? 0 : 1), 4, 3, "#6b5f3a");
+  R(b, 288, 358, 14, 5, "#56627a"); R(b, 300, 357, 5, 9, "#7d8aa3"); R(b, 301, 353, 3, 4, "#ff3b5c"); R(b, 299, 353, 7, 1, "#ff3b5c");
+  R(b, DRAIN[0] - 10, DRAIN[1] - 2, 18, 10, "#0b0e14"); for (let i = 0; i < 4; i++) R(b, DRAIN[0] - 8 + i * 4, DRAIN[1], 2, 6, "#3a4560");
+  R(b, 302, 324, 84, 2, "#7a5638"); R(b, 302, 326, 84, 1, "#4a321d");
+}
+function drawHours(sec) {
+  for (let i = 0; i < 5; i++) {
+    const x = 305 + i * 16, y = 312, full = Math.max(0, Math.min(1, sec / 3600 - i));
+    R(g, x, y, 12, 1, "#c9d1e0"); R(g, x + 1, y + 1, 10, 11, "#3a4560"); R(g, x + 2, y + 1, 8, 10, "#141b29");
+    const h = full > 0 ? Math.max(1, Math.round(full * 10)) : 0;
+    if (h) { R(g, x + 2, y + 11 - h, 8, h, "#3d9bff"); R(g, x + 2, y + 11 - h, 8, 1, "#bfe4ff"); }
+  }
+}
+
+function drawWater(k, t, dt) {
+  const T = TANKS[k], u = usageOf(k); if (!u) return;
+  const goal = u.used / 100;
+  T.lvl += (goal - T.lvl) * Math.min(1, dt * .9);
+  const flow = STATUS.usage.flow || 0, floor = T.y + T.h;
+  const top = floor - T.lvl * (T.h - 4), hot = u.left <= 10;
+  const deep = hot ? "#7a1f3a" : k === "five" ? "#1c5fb8" : "#137a80", lite = hot ? "#ff8aa0" : k === "five" ? "#9fd8ff" : "#8ff0e6";
+  if (u.used < 100) {
+    if (flow) for (let y = T.y + 5; y < top; y += 3) R(g, T.pour - 1 + Math.round(Math.sin(t * 9 + y) * .6), y, flow > 8 ? 4 : 2, 3, (y + Math.floor(t * 40)) % 9 < 3 ? "#e6f6ff" : "#5fb8ff");
+    else { const d = (t * .7) % 1; R(g, T.pour, T.y + 5 + d * d * (top - T.y - 6), 1, 2, "#5fb8ff"); }
+  }
+  if (T.lvl > .004) {
+    g.save(); g.globalAlpha = .62; g.fillStyle = deep;
+    for (let x = 0; x < T.w; x += 2) { const w = Math.round(Math.sin(x * .09 + t * 1.8) + Math.sin(x * .23 - t * 1.1) * .6); g.fillRect(T.x + x, top + w, 2, floor - top - w); }
+    g.globalAlpha = .95; g.fillStyle = lite;
+    for (let x = 0; x < T.w; x += 2) g.fillRect(T.x + x, top + Math.round(Math.sin(x * .09 + t * 1.8) + Math.sin(x * .23 - t * 1.1) * .6), 2, 1);
+    g.restore();
+    if (flow && Math.random() < .5) spark(T.pour + (Math.random() - .5) * 8, top - 1, "#c9ecff", (Math.random() - .5) * 16, -8, .4);
+    for (let i = 0; i < 5; i++) { const q = (t * .25 + i * .21) % 1, y = floor - 3 - q * (floor - top - 5); if (floor - top > 10) R(g, T.x + 20 + (i * 53) % (T.w - 40), y, 1, 1, hexA("#e6f6ff", .6)); }
+  }
+  const bobY = top + Math.round(Math.sin(t * 1.6) * 1);
+  if (k === "five") {
+    const x = 182 + Math.sin(t * .22) * 60, d = Math.cos(t * .22) > 0 ? 1 : -1, D = (i, j, w, h, c) => R(g, d > 0 ? x + i : x - i - w, Math.min(bobY, floor) + j, w, h, c);
+    D(-5, -4, 10, 4, "#ffd24a"); D(-6, -5, 3, 2, "#ffd24a"); D(1, -8, 5, 5, "#ffe27a"); D(6, -6, 2, 2, "#ff7a1f"); D(4, -7, 1, 1, "#111"); D(-2, -3, 4, 2, "#e0a91f");
+  } else if (floor - top > 14) {
+    [[.16, 0, "#ff9a3c"], [.11, 2, "#ff6ad5"], [.2, 4, "#ffe14a"]].forEach(([sp, ph, c], i) => {
+      const s = Math.sin(t * sp + ph), x = T.x + T.w / 2 + s * (T.w / 2 - 16), y = top + 8 + (i + .5) * (floor - top - 14) / 3 + Math.sin(t + ph) * 1.5, d = Math.cos(t * sp + ph) > 0 ? 1 : -1;
+      R(g, x - 3, y - 1, 6, 3, c); R(g, x - d * 5 - 1, y - 2, 2, 5, c); R(g, x + d * 2, y - 1, 1, 1, "#111");
+    });
+  }
+  R(g, T.x, T.y, 2, T.h, "rgba(255,255,255,.07)"); R(g, T.x + 8, T.y, 5, T.h, "rgba(255,255,255,.035)");
+}
+
+function drawUsage(t, dt) {
+  if (!STATUS || !STATUS.usage) return;
+  drawWater("five", t, dt); drawWater("week", t, dt);
+  drawHours(secsLeft(usageOf("five")));
+  const bot = bots["bucket-bot"];
+  if (bot && bot.job === "fill") for (let y = 366; y < 372; y += 2) R(g, 301 + Math.random() * 2, y, 2, 2, "#9fd8ff");
+  if (bot && bot.job === "dump" && Math.random() < .8) spark(DRAIN[0] - 2 + Math.random() * 6, DRAIN[1] - 4, "#9fd8ff", (Math.random() - .5) * 14, -4, .4);
+}
+function stepBucket(bot, dt) {
+  const u = usageOf("five"), sec = secsLeft(u);
+  if (!u || !sec) { bot.job = "rest"; bot.full = false; bot.tx = bot.pad[0]; bot.ty = bot.pad[1]; }
+  else {
+    if (!bot.job || bot.job === "rest") bot.job = "toTap";
+    if (bot.job === "toTap") { bot.tx = TAP[0] + 8; bot.ty = TAP[1] + 5; }
+    if (bot.job === "toDrain") { bot.tx = DRAIN[0] - 14; bot.ty = DRAIN[1] + 1; }
+  }
+  const speed = !sec ? 18 : sec < 600 ? 46 : 14 + 20 * (1 - Math.min(1, sec / 18000));
+  const dx = bot.tx - bot.x, dy = bot.ty - bot.y, d = Math.hypot(dx, dy);
+  bot.moving = d > .6;
+  if (bot.moving) { bot.x += dx / d * Math.min(d, speed * dt); bot.y += dy / d * Math.min(d, speed * dt); if (Math.abs(dx) > .3) bot.face = dx < 0 ? -1 : 1; return; }
+  if (bot.job === "toTap") { bot.job = "fill"; bot.hold = 1.6; bot.face = -1; }
+  else if (bot.job === "toDrain") { bot.job = "dump"; bot.hold = 1.1; bot.face = 1; }
+  else if (bot.job === "fill" && (bot.hold -= dt) <= 0) { bot.job = "toDrain"; bot.full = true; }
+  else if (bot.job === "dump" && (bot.hold -= dt) <= 0) { bot.job = "toTap"; bot.full = false; }
+}
+function drawBucket(bot, x0, y0, flip) {
+  const B = (i, j, w, h, c) => R(g, x0 + (flip ? 12 - i - w : i), y0 + j, w, h, c);
+  if (bot.job === "dump") { B(11, 5, 6, 6, "#9aa6bd"); B(16, 5, 1, 6, "#c9d1e0"); B(17, 7, 1, 7, "#5fb8ff"); B(18, 9, 1, 5, "#9fd8ff"); return; }
+  B(11, 7, 1, 2, "#7d8aa3"); B(16, 7, 1, 2, "#7d8aa3"); B(12, 6, 4, 1, "#7d8aa3");
+  B(11, 9, 6, 1, "#c9d1e0"); B(11, 10, 6, 3, "#9aa6bd"); B(12, 13, 4, 1, "#7d8aa3");
+  if (bot.full || bot.job === "fill") { B(12, 9, 4, 1, "#5fb8ff"); B(12, 8, 4, 1, "#bfe4ff"); }
+}
+
+function drawUsageText(c) {
+  if (!STATUS || !STATUS.usage) return;
+  for (const k of ["five", "week"]) {
+    const T = TANKS[k], u = usageOf(k), x = (T.x + T.w / 2) * S;
+    if (!u) { c.font = `bold ${Math.round(S * 5)}px Consolas, monospace`; c.fillStyle = "#7d8aa3"; c.fillText(STATUS.usage.ready ? "no reading yet" : "checking...", x, (T.y + 30) * S); continue; }
+    const big = `${u.exact ? "" : "~"}${u.left}% LEFT`, sm = u.reset ? (k === "five" ? `resets in ${timeLeft(secsLeft(u))}` : `resets ${resetDay(u)} (${timeLeft(secsLeft(u))})`) : "all yours";
+    c.lineJoin = "round"; c.strokeStyle = "rgba(5,10,20,.85)";
+    c.font = `bold ${Math.round(S * 11)}px Consolas, monospace`; c.lineWidth = S * 2;
+    c.strokeText(big, x, (T.y + 22) * S); c.fillStyle = u.left <= 10 ? "#ff5c7a" : u.left <= 30 ? "#ffb03a" : "#ffffff"; c.fillText(big, x, (T.y + 22) * S);
+    c.font = `bold ${fpx(5, 1)}px Consolas, monospace`; c.lineWidth = S * 1.5;
+    c.strokeText(sm, x, (T.y + 34) * S); c.fillStyle = "#cfe6ff"; c.fillText(sm, x, (T.y + 34) * S);
+  }
+}
+
+function renderUsage(u) {
+  const el = document.getElementById("use");
+  if (!u || !u.ready) return;
+  const row = (name, w, when) => !w ? `<div class="hint">${name}: no reading yet</div>` : `<div class="${w.left <= 10 ? "low" : w.left <= 30 ? "warn" : ""}"><div class="u">${name} <b>${w.exact ? "" : "~"}${w.left}%</b><span>${when}</span></div>
+    <div class="bar"><i style="width:${w.left}%"></i></div></div>`;
+  el.innerHTML = row("5-hour", u.five, u.five && u.five.reset ? "resets in " + timeLeft(secsLeft(u.five)) : "full")
+               + row("Weekly", u.week, u.week && u.week.reset ? "resets " + resetDay(u.week) : "");
+}
+document.getElementById("use").onclick = () => { if (MOB.matches) return goRoom("flood"); selected = "bucket-bot"; renderPanel(); };
+const SCREEN = { x: 616, y: 26, w: 168, h: 94.5 };
+const SEATS = []; for (const y of [274, 308, 342, 376]) for (const x of [652, 708, 764]) SEATS.push([x, y]);
+const AISLE = 624;
+const CHATBOX = { x: 638, y: 143, w: 148, h: 86 };
+const NODES = { bf: [184,104,"briefing"], cl: [218,104,"core"], cs: [256,148,"core"], cr: [294,104,"core"], ml: [330,104,"mail"], mr: [486,104,"mail"],
+  bt: [524,104,"brain"], bl: [524,224,"brain"], br: [580,224,"brain"], hub: [256,224,"hall"], ws: [214,224,"workshop"], tl: [300,224,"tower"],
+  tr: [486,224,"tower"], tp: [308,262,"tower"], pp: [308,300,"pump"], lg: [AISLE,224,"lounge"], il: [274,242,"idea"], ih: [274,224,"hall"] };
+const LINKS = {};
+for (const e of "bf-cl cl-cs cs-cr cr-ml ml-mr mr-bt bt-bl bl-br cs-hub hub-ws hub-ih ih-tl ih-il tl-tr tr-bl tl-tp tp-pp br-lg".split(" ")) {
+  const [p, q] = e.split("-"); (LINKS[p] = LINKS[p] || []).push(q); (LINKS[q] = LINKS[q] || []).push(p); }
+const nodeDist = (p, q) => Math.hypot(NODES[p][0] - NODES[q][0], NODES[p][1] - NODES[q][1]);
+
+function nodePath(from, room) {
+  const best = { [from]: 0 }, prev = {}, open = new Set([from]);
+  while (open.size) {
+    const n = [...open].sort((p, q) => best[p] - best[q])[0]; open.delete(n);
+    if (NODES[n][2] === room) { const out = [n]; let k = n; while (prev[k]) out.unshift(k = prev[k]); return out; }
+    for (const m of LINKS[n]) { const c = best[n] + nodeDist(n, m); if (best[m] === undefined || c < best[m]) { best[m] = c; prev[m] = n; open.add(m); } }
+  }
+  return [from];
+}
+
+const STAY_HOME = new Set(["brain-bot", "daily-brief"]);
+function wants(bot) {
+  const st = bot.a.state;
+  if (bot.id === IDEA_ID) return st === "working" ? "idea" : "brain";
+  if (TV.on && !STAY_HOME.has(bot.id) && (st === "idle" || st === "done")) return "lounge";
+  return bot.a.room;
+}
+function startTrip(bot, room) {
+  const route = [];
+  let from = bot.next;
+  if (!from) {
+    if (bot.zone === "lounge" && bot.seat) { const [sx, sy] = bot.seat; route.push([sx, sy - 17], [AISLE, sy - 17]); }
+    if (bot.id === IDEA_ID && bot.zone === "brain" && bot.x > 546) { route.push(READ_SIDE); from = "bl"; }
+    from = from || Object.keys(NODES).filter(k => NODES[k][2] === bot.zone).sort((p, q) =>
+      Math.hypot(NODES[p][0] - bot.x, NODES[p][1] - bot.y) - Math.hypot(NODES[q][0] - bot.x, NODES[q][1] - bot.y))[0] || "hub";
+  }
+  for (const k of nodePath(from, room)) route.push([NODES[k][0], NODES[k][1], k]);
+  if (room === "lounge") { const [sx, sy] = bot.seat; route.push([AISLE, sy - 17], [sx, sy - 17], [sx, sy]); }
+  bot.route = route; bot.going = room; bot.seated = false; bot.job = null;
+}
+function walkTo(bot, x, y, speed, dt) {
+  const dx = x - bot.x, dy = y - bot.y, d = Math.hypot(dx, dy);
+  if (d <= .6) return true;
+  bot.x += dx / d * Math.min(d, speed * dt); bot.y += dy / d * Math.min(d, speed * dt);
+  bot.moving = true; if (Math.abs(dx) > .2) bot.face = dx < 0 ? -1 : 1;
+  return false;
+}
+function stepTrip(bot, dt) {
+  const room = wants(bot);
+  if (bot.zone === undefined) {
+    bot.zone = room;
+    if (bot.id === IDEA_ID && room === "brain") [bot.x, bot.y] = READ_SEAT;
+    if (room === "lounge") { [bot.x, bot.y] = bot.seat; bot.seated = true; bot.moving = false; bot.route = null; }
+  }
+  if (bot.route ? bot.going !== room : bot.zone !== room) startTrip(bot, room);
+  if (bot.route) {
+    const p = bot.route[0];
+    bot.next = p[2] || null;
+    if (walkTo(bot, p[0], p[1], bot.a.state === "needs_you" ? 75 : 52, dt)) {
+      bot.route.shift();
+      if (p[2]) bot.zone = NODES[p[2]][2];
+      if (!bot.route.length) { bot.route = null; bot.next = null; bot.zone = room; bot.tx = null; bot.arrived = false; bot.seated = room === "lounge"; bot.moving = false; }
+    }
+    return true;
+  }
+  if (bot.zone === "lounge") { bot.seated = true; bot.moving = false; return true; }
+  return false;
+}
+const KART_ID = "content-roadmap-refresh";
+const PMAP = { x: 204, y: 15, w: 82, h: 19 };
+const PINS = [[219,27],[237,20],[255,28],[270,21]], MAP_START = [208,30], MAP_END = [280,28];
+const GARAGE = [278, 49], PIT_X = 308;
+const TRACK = { x0: 2, y0: -6, x1: 806, y1: 406, r: 20, half: 11 };
+const T_TOP = TRACK.x1 - TRACK.x0 - 2 * TRACK.r, T_SIDE = TRACK.y1 - TRACK.y0 - 2 * TRACK.r, T_ARC = Math.PI / 2 * TRACK.r;
+const TRACK_LEN = 2 * (T_TOP + T_SIDE) + 4 * T_ARC;
+const PIT_S = PIT_X - TRACK.x0 - TRACK.r, START_S = PIT_S + 47;
+function trackAt(s) {
+  const { x0, y0, x1, y1, r } = TRACK; s = ((s % TRACK_LEN) + TRACK_LEN) % TRACK_LEN;
+  const legs = [[T_TOP, x0 + r, y0, 1, 0, x1 - r, y0 + r], [T_SIDE, x1, y0 + r, 0, 1, x1 - r, y1 - r], [T_TOP, x1 - r, y1, -1, 0, x0 + r, y1 - r], [T_SIDE, x0, y1 - r, 0, -1, x0 + r, y0 + r]];
+  for (const [len, x, y, dx, dy, cx, cy] of legs) {
+    if (s < len) return { x: x + dx * s, y: y + dy * s, dx, dy, corner: false };
+    s -= len;
+    if (s < T_ARC) { const a = s / r, c = Math.cos(a), n = Math.sin(a);
+      return { x: cx + (dy * c + dx * n) * r, y: cy + (-dx * c + dy * n) * r, dx: dx * c - dy * n, dy: dy * c + dx * n, corner: true }; }
+    s -= T_ARC;
+  }
+  return { x: x0 + r, y: y0, dx: 1, dy: 0, corner: false };
+}
+function drawTrack() {
+  const { x0, y0, x1, y1, r, half } = TRACK, rnd = rng(42), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hx = (x1 - x0) / 2 - r, hy = (y1 - y0) / 2 - r;
+  for (let y = -OY; y < H + OY2; y++) for (let x = -OX; x < W + OX; x++) {
+    const qx = Math.abs(x + .5 - cx) - hx, qy = Math.abs(y + .5 - cy) - hy;
+    const d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r, a = Math.abs(d);
+    if (d < -half - 2) continue;
+    const s = qx > 0 && qy > 0 ? Math.atan2(qy, qx) * r : qy > qx ? x + 1000 : y + 1000, n = rnd();
+    R(b, x, y, 1, 1, d > half + 2 ? (n < .12 ? "#1f5a30" : n < .3 ? "#153d22" : "#113019")
+      : a > half ? (Math.floor(s / 5) % 2 ? "#d8323c" : "#e8e8e8")
+      : a > half - 1 ? "#aab3c2" : a < .6 && s % 14 < 7 ? "#ffd24a"
+      : Math.abs(d + 4) < 2 ? (n < .2 ? "#262a33" : "#22262e") : n < .12 ? "#353a45" : "#2b303a");
+  }
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 22; j += 2) if (i % 2 === 0) { R(b, 351 + i, -17 + j, 2, 2, (i + j) / 2 % 2 ? "#f4f4f4" : "#111318"); }
+  for (let i = 0; i < 3; i++) { R(b, 338 - i * 12, i % 2 ? -1 : -12, 1, 5, "#cfd6e2"); R(b, 334 - i * 12, i % 2 ? -1 : -12, 4, 1, "#cfd6e2"); }
+  R(b, 297, 5, 23, 51, "#2b303a"); R(b, 297, 8, 1, 47, "#aab3c2"); R(b, 318, 8, 1, 47, "#aab3c2");
+  for (let y = 9; y < 34; y += 8) { R(b, 308, y, 1, 4, "#ffd24a"); }
+  for (let x = 298; x < 318; x += 4) { R(b, x, 53, 2, 3, "#d8323c"); R(b, x + 2, 53, 2, 3, "#e8e8e8"); }
+  for (const [x, w] of STANDS) { R(b, x, -35, w, 14, "#1a2030"); R(b, x, -29, w, 1, "#2c3650"); R(b, x, -23, w, 2, "#56627a"); }
+  for (const [x, y] of [[-20,-30],[-13,-32],[-21,-23],[820,-30],[813,-32],[821,-23],[-21,414],[-14,418],[820,414],[813,418]]) { R(b, x, y, 6, 5, "#14161c"); R(b, x + 1, y + 1, 4, 1, "#e8e8e8"); R(b, x + 2, y + 3, 2, 1, "#d8323c"); }
+}
+const STANDS = [[60, 190], [404, 250]];
+function drawCrowd(t) {
+  const bot = bots[KART_ID], kx = bot && bot.mode === "drive" && bot.y < 5 ? bot.x : -999;
+  for (const [x, w] of STANDS) for (let row = 0; row < 2; row++) for (let i = 0; i * 5 < w - 6; i++) {
+    const px = x + 3 + i * 5 + row * 2, k = (i * 7 + row * 13) % 11, near = Math.abs(px - kx) < 60;
+    if (k === 4) continue;
+    const up = near ? Math.round(Math.abs(Math.sin(t * 9 + k)) * 2) : Math.floor(t * .7 + k * .37) % 6 === 0 ? 1 : 0, y = -33 + row * 6 - up;
+    R(g, px, y, 2, 2, ["#e8b98a", "#8a5a3a", "#c98f62", "#5a3a28"][k % 4]); R(g, px - 1, y + 2, 4, 2, ["#ff3b5c", "#4fe3ff", "#ffd24a", "#5cff9d", "#c08cff", "#ff9f43"][k % 6]);
+    if (near && k % 3 === 0) { R(g, px - 1, y, 1, 2, "#e8b98a"); R(g, px + 2, y, 1, 2, "#e8b98a"); }
+  }
+  R(g, 336, -36, 60, 14, "#05070b"); R(g, 336, -36, 60, 1, "#ff9f43"); R(g, 336, -23, 60, 1, "#ff9f43");
+  const go = bot && kartDriving(bot); for (let i = 0; i < 3; i++) R(g, 328, -35 + i * 4, 3, 3, i === (go ? 2 : 0) ? (go ? "#5cff9d" : "#ff2448") : "#1d2534");
+}
+
+function kartFace(bot, dx, dy) { bot.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "L" : "R") : (dy < 0 ? "U" : "D"); }
+function kartPuff(bot, dt, rate, col) {
+  if (Math.random() < dt * rate) { const q = { L: [10,-5], R: [-10,-5], U: [0,0], D: [0,-9] }[bot.dir]; spark(bot.x + q[0], bot.y + q[1], col, (Math.random() - .5) * 10, -5 - Math.random() * 5, .7); }
+}
+function kartGo(bot, p, speed, dt) {
+  const dx = p[0] - bot.x, dy = p[1] - bot.y;
+  if (Math.abs(dx) + Math.abs(dy) > .8) kartFace(bot, dx, dy);
+  bot.odo = (bot.odo || 0) + speed * dt; kartPuff(bot, dt, 8, "#8a93a6");
+  return walkTo(bot, p[0], p[1], speed, dt);
+}
+function kartRace(bot, dt, top) {
+  const want = trackAt(bot.s + 28).corner || trackAt(bot.s).corner ? top * .58 : top;
+  bot.v = (bot.v || 0) + (want - (bot.v || 0)) * Math.min(1, dt * 2.6);
+  const was = bot.s; bot.s += bot.v * dt; bot.odo = (bot.odo || 0) + bot.v * dt; bot.lapT = (bot.lapT || 0) + dt;
+  if (was < START_S && bot.s >= START_S) { if (bot.timed) { bot.laps = (bot.laps || 0) + 1; bot.last = bot.lapT; } bot.timed = true; bot.lapT = 0; }
+  if (bot.s >= TRACK_LEN) bot.s -= TRACK_LEN;
+  const p = trackAt(bot.s); bot.x = p.x; bot.y = p.y + 4; kartFace(bot, p.dx, p.dy); bot.moving = true;
+  kartPuff(bot, dt, p.corner ? 40 : 9, p.corner ? "#c9d1e0" : "#8a93a6");
+}
+const PIT_OUT = () => [[PIT_X, 47], [PIT_X, TRACK.y0 + 4]];
+function stepKart(bot, dt) {
+  const st = bot.a.state, plan = st === "working" || st === "needs_you";
+  if (bot.mode === undefined) {
+    if (plan) { bot.mode = "plan"; [bot.x, bot.y] = [PINS[0][0], 49]; }
+    else { bot.mode = "drive"; bot.s = Math.random() * TRACK_LEN; bot.v = 100; }
+  }
+  bot.moving = false;
+  if (plan && bot.mode === "drive") { bot.mode = "home"; bot.path = null; }
+  if (!plan && bot.mode === "plan") bot.mode = "board";
+  if (!plan && bot.mode === "home") { if (bot.path) { bot.mode = "out"; bot.path = PIT_OUT(); } else bot.mode = "drive"; }
+
+  if (bot.mode === "drive") return kartRace(bot, dt, 125);
+  if (bot.mode === "home") {
+    if (!bot.path) {
+      const left = ((PIT_S - bot.s) % TRACK_LEN + TRACK_LEN) % TRACK_LEN;
+      if (left > 6) return kartRace(bot, Math.min(dt, Math.max(.002, left / 400)), left < 70 ? 70 : 210);
+      bot.path = [[PIT_X, 47], GARAGE]; bot.timed = false;
+    }
+    if (kartGo(bot, bot.path[0], 60, dt)) { bot.path.shift(); if (!bot.path.length) { bot.mode = "plan"; bot.path = null; } }
+    return;
+  }
+  if (bot.mode === "board") { if (walkTo(bot, GARAGE[0] - 4, GARAGE[1], 30, dt)) { [bot.x, bot.y] = GARAGE; bot.mode = "out"; bot.path = PIT_OUT(); } return; }
+  if (bot.mode === "out") {
+    if (kartGo(bot, bot.path[0], 50, dt)) { bot.path.shift(); if (!bot.path.length) { bot.mode = "drive"; bot.path = null; bot.s = PIT_S; bot.v = 40; bot.timed = false; } }
+    return;
+  }
+  bot.pin = bot.pin || 0; bot.think = bot.think === undefined ? 5 : bot.think;
+  if (walkTo(bot, Math.min(PINS[bot.pin][0], 256), 49, 16, dt) && (bot.think -= dt) <= 0) { bot.pin = (bot.pin + 1) % PINS.length; bot.think = 5 + Math.random() * 3; }
+}
+function drawKartText(c) {
+  const bot = bots[KART_ID]; if (!bot || !bot.a) return;
+  c.font = `bold ${Math.max(8, Math.round(S * 4.4))}px Consolas, monospace`; c.fillStyle = "#ff9f43";
+  c.fillText(kartDriving(bot) ? `LAP ${(bot.laps || 0) + 1}${bot.last ? " · " + bot.last.toFixed(1) + "s" : ""}` : bot.a.state === "needs_you" ? "NEEDS YOU" : "PLANNING", 366 * S, -29 * S);
+  if (!(bot.y > 395 && Math.abs(bot.x - 404) < 80) || !kartDriving(bot)) { c.font = `bold ${Math.round(S * 7)}px Consolas, monospace`; c.fillStyle = "rgba(232,236,245,.28)"; c.fillText("PRO VISIONZ SPEEDWAY", 404 * S, 406.5 * S); }
+  if (!kartDriving(bot) || (bot.y < 5 && bot.x > 316 && bot.x < 416)) return;
+  c.font = `bold ${fpx(3.1, 9)}px Consolas, monospace`;
+  const w = c.measureText("MAP BOT").width + 8, x = Math.max((-OX) * S + w / 2, Math.min((W + OX) * S - w / 2, bot.x * S)), y = (bot.y - 30.5) * S, kh = MOB.matches ? fpx(3.1, 9) * 1.3 : S * 4.4;
+  c.fillStyle = "rgba(5,7,11,.85)"; c.fillRect(x - w / 2, y - kh / 2, w, kh); c.fillStyle = "#ff9f43"; c.fillText("MAP BOT", x, y + S * .2);
+}
+
+function drawRider(bot, x0, y0, back, flip, t) {
+  const o = OUTFITS[KART_ID], col = bot.a.color, px = (i, j, c) => R(g, x0 + (flip ? 11 - i : i), y0 + j, 1, 1, c);
+  const cols = { D: "#0a0c12", H: col, V: back ? col : "#e9fbff", E: back ? col : "#0a0c12", T: o.T, A: o.A, G: "#c9d1e0", P: o.P, K: "#0f1218" };
+  BASE.slice(0, 11).forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ".") px(i, j, cols[ch]); }));
+  for (const L of o.layers) if (!L.item && !(back && L.y >= 2)) L.rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ".") px(L.x + i, L.y + j, L.pal[ch]); }));
+}
+function drawKart(x, y, dir, t, rider, odo) {
+  x = Math.round(x); y = Math.round(y);
+  const jig = rider && rider.moving ? Math.floor(t * 12) % 2 : 0, spin = Math.floor((odo || 0) / 2) % 2;
+  const red = "#e0303a", dark = "#8f1a26", tire = "#14161c", hub = "#c9d1e0", yel = "#ffd24a";
+  if (dir === "L" || dir === "R") {
+    const K = (i, j, w, h, c) => R(g, dir === "R" ? x - 12 + i : x + 12 - i - w, y + j, w, h, c);
+    R(g, x - 11, y - 1, 22, 2, "rgba(0,0,0,.45)");
+    if (rider && rider.moving) { g.save(); g.globalAlpha = .13; for (let i = 0; i < 12; i += 2) K(24 + i, -6 - i / 4, 2, 5 + i / 2, yel); g.restore(); }
+    K(2, -23 - jig, 1, 17, "#9aa6bd"); const w = Math.floor(t * 6) % 2; K(-4, -23 - jig + w, 3, 4, "#ff9f43"); K(-1, -23 - jig, 3, 4, "#ffb35c"); K(-2, -22 - jig, 1, 1, "#e0303a");
+    K(3, -12 - jig, 2, 7, "#20242e");
+    if (rider) drawRider(rider, x - 6 - (dir === "R" ? 1 : -1), y - 17 - jig, false, dir === "L", t);
+    K(15, -10 - jig, 1, 4, "#20242e"); K(14, -11 - jig, 2, 2, "#3a4050");
+    K(0, -8 - jig, 4, 4, "#7d8aa3"); K(1, -7 - jig, 2, 1, "#c9d1e0");
+    K(3, -7 - jig, 18, 4, red); K(19, -6 - jig, 4, 3, red); K(3, -4 - jig, 20, 1, dark); K(5, -6 - jig, 12, 1, yel); K(23, -5 - jig, 1, 2, "#c9d1e0"); K(21, -6 - jig, 2, 1, "#fff6c9");
+    for (const i of [3, 16]) { K(i + 1, -5, 3, 5, tire); K(i, -4, 5, 3, tire); K(i + 1 + spin, -3 + spin, 1, 1, hub); K(i + 2, -3, 1, 1, hub); }
+    return;
+  }
+  const K = (i, j, w, h, c) => R(g, x - 8 + i, y + j, w, h, c), back = dir === "U";
+  R(g, x - 8, y - 1, 16, 2, "rgba(0,0,0,.45)");
+  if (!back) { K(13, -24 - jig, 1, 14, "#9aa6bd"); K(14, -24 - jig, 4, 4, "#ffb35c"); }
+  if (rider) drawRider(rider, x - 6, y - 17 - jig, back, false, t); else K(4, -11, 8, 5, "#20242e");
+  K(2, -7 - jig, 12, 5, red); K(2, -3 - jig, 12, 1, dark);
+  if (back) { K(5, -7 - jig, 6, 3, "#7d8aa3"); K(6, -6 - jig, 4, 1, "#c9d1e0"); K(2, -5 - jig, 2, 1, "#ff6a7a"); K(12, -5 - jig, 2, 1, "#ff6a7a"); K(13, -24 - jig, 1, 18, "#9aa6bd"); K(14, -24 - jig, 4, 4, "#ffb35c"); }
+  else { K(3, -6 - jig, 2, 2, "#fff6c9"); K(11, -6 - jig, 2, 2, "#fff6c9"); K(7, -7 - jig, 2, 4, yel); }
+  K(-1, -6, 3, 6, tire); K(14, -6, 3, 6, tire); K(-1, -5 + spin * 2, 3, 1, "#3a4050"); K(14, -5 + spin * 2, 3, 1, "#3a4050");
+}
+const kartDriving = bot => bot.id === KART_ID && (bot.mode === "drive" || bot.mode === "home" || bot.mode === "out");
+
+function drawMapRoom() {
+  const M = PMAP;
+  R(b, M.x - 2, M.y - 2, M.w + 4, M.h + 4, "#5a3e28"); R(b, M.x - 2, M.y - 2, M.w + 4, 1, "#8a6238");
+  R(b, M.x, M.y, M.w, M.h, "#f0dfb4");
+  for (const [x, y, w, h] of [[206,17,8,5],[226,29,8,4],[243,16,7,4],[262,30,10,3],[276,17,9,4]]) { R(b, x, y, w, h, "#a9cf86"); R(b, x + 1, y + 1, w - 3, 1, "#7ab05a"); }
+  for (let i = 0; i < 19; i++) R(b, 229 + Math.round(Math.sin(i / 3) * 2), M.y + i, 2, 1, "#8fc7e8");
+  for (const x of [M.x + 20, M.x + 41, M.x + 61]) R(b, x, M.y, 1, M.h, "rgba(120,90,40,.18)");
+  const road = [MAP_START, ...PINS, MAP_END];
+  for (let k = 1; k < road.length; k++) { const [x0, y0] = road[k - 1], [x1, y1] = road[k], n = Math.abs(x1 - x0);
+    for (let i = 0; i <= n; i++) { const u = i / n, y = y0 + (y1 - y0) * (u * u * (3 - 2 * u)); R(b, x0 + i, y - 1, 1, 3, "#3a3f4a"); if (i % 4 < 2) R(b, x0 + i, y, 1, 1, "#ffd24a"); } }
+  const [ex, ey] = MAP_END; for (const [i, j] of [[-2,-2],[-1,-1],[0,0],[1,1],[2,2],[-2,2],[-1,1],[1,-1],[2,-2]]) R(b, ex + i, ey + j, 1, 1, "#e0303a");
+  for (let i = 0; i < 24; i += 4) R(b, GARAGE[0] - 12 + i, 49, 2, 1, "#ffd24a");
+}
+function roadPoint(q) {
+  const road = [MAP_START, ...PINS, MAP_END], f = Math.max(0, Math.min(.9999, q)) * (road.length - 1), k = Math.floor(f), u = f - k;
+  return [road[k][0] + (road[k + 1][0] - road[k][0]) * u, road[k][1] + (road[k + 1][1] - road[k][1]) * u * u * (3 - 2 * u)];
+}
+function drawPlanMap(t) {
+  const bot = bots[KART_ID]; if (!bot || !bot.a) return;
+  const plan = bot.mode === "plan", work = plan && bot.a.state === "working";
+  if (plan) { g.save(); g.globalAlpha = .16 + .03 * Math.sin(t * 3); g.fillStyle = "#ffe9a8"; g.beginPath(); g.moveTo(230, 12); g.lineTo(262, 12); g.lineTo(290, 50); g.lineTo(202, 50); g.fill(); g.restore(); }
+  PINS.forEach(([x, y], i) => {
+    const hot = work && i === bot.pin, up = hot ? Math.round(Math.abs(Math.sin(t * 4)) * 2) : 0, c = hot ? "#ff2448" : ["#4fe3ff", "#ff6ad5", "#5cff9d", "#c08cff"][i];
+    R(g, x, y - 3 - up, 1, 3, "#1a1e26"); R(g, x - 1, y - 6 - up, 3, 3, c); R(g, x - 1, y - 6 - up, 1, 1, "#ffffff");
+  });
+  if (work) {
+    const q = (bot.pin + 1) / (PINS.length + 1), k = (t * .35) % 1, from = bot.pin / (PINS.length + 1);
+    for (let i = 0; i <= 10 * k; i++) { const p = roadPoint(from + (q - from) * i / 10); R(g, p[0], p[1], 2, 1, "#ff2448"); }
+  } else if (bot.mode === "drive") {
+    const p = roadPoint((((bot.s || 0) - START_S) / TRACK_LEN + 1) % 1); if (Math.floor(t * 3) % 2) R(g, p[0] - 1, p[1] - 1, 3, 3, "#ff9f43"); R(g, p[0], p[1], 1, 1, "#ffffff");
+  }
+  if (plan || bot.mode === "board") drawKart(GARAGE[0], GARAGE[1], "L", t, null, 0);
+}
+function drawPlanner(bot, t) {
+  if (bot.moving || bot.a.state !== "working") return;
+  const x = Math.round(bot.x), y = 34, p = PINS[bot.pin || 0], tap = Math.floor(t * 3) % 2;
+  g.strokeStyle = "#7a5638"; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 7.5, y + 6.5); g.lineTo(p[0] + 2.5, p[1] + 2.5 + tap); g.stroke();
+  R(g, x + 6, y + 5, 2, 2, "#c9d1e0");
+}
+const IDEA_ID = "idea-lab", READ_SEAT = [566, 187], READ_SIDE = [542, 187];
+const READ_BOOKS = ["#c94a3a", "#3a62c9", "#2fbf6e", "#b07cff", "#ffb03a"];
+function drawReadDesk(t) {
+  const bot = bots[IDEA_ID], x = READ_SEAT[0], on = bot && bot.reading, nth = Math.floor(t / 45), col = READ_BOOKS[nth % 5];
+  g.save(); g.globalAlpha = on ? .2 : .08; g.fillStyle = "#ffe1a0"; g.beginPath(); g.arc(x - 9, 181, 15, 0, Math.PI * 2); g.fill(); g.restore();
+  R(g, x - 15, 196, 31, 2, "rgba(0,0,0,.4)");
+  R(g, x - 15, 185, 31, 3, "#8a6238"); R(g, x - 15, 185, 31, 1, "#b08050"); R(g, x - 14, 188, 29, 8, "#5a3e28"); R(g, x - 12, 190, 11, 4, "#4a321d"); R(g, x + 2, 190, 11, 4, "#4a321d"); R(g, x - 7, 191, 2, 1, "#ffd24a"); R(g, x + 7, 191, 2, 1, "#ffd24a");
+  R(g, x - 13, 183, 5, 2, "#2c3340"); R(g, x - 11, 177, 1, 6, "#9aa6bd"); R(g, x - 13, 175, 6, 3, "#2fbf6e"); R(g, x - 12, 178, 4, 1, "#fff1b8");
+  for (let i = 0; i < 3; i++) R(g, x + 9 + (i === 1 ? 1 : 0), 183 - i * 2, 6, 2, READ_BOOKS[(nth + i + 1) % 5]);
+  if (!on) { R(g, x - 4, 183, 8, 2, col); R(g, x - 4, 184, 8, 1, "#f2efe6"); return; }
+  R(g, x - 7, 178, 14, 1, "#f2efe6"); R(g, x - 7, 179, 14, 7, col); R(g, x, 178, 1, 8, "rgba(0,0,0,.45)");
+  R(g, x - 5, 181, 3, 1, "#ffe9a8"); R(g, x + 3, 181, 3, 1, "#ffe9a8"); R(g, x + 3, 183, 2, 1, "#ffe9a8");
+  R(g, x - 8, 182, 2, 2, "#c9d1e0"); R(g, x + 7, 182, 2, 2, "#c9d1e0");
+  const k = (t % 3.2) / .6; if (k < 1) { const a = Math.PI * k, px = Math.cos(a) * 6, h = Math.sin(a) * 4; for (let i = 0; i <= 6; i++) R(g, x + px * i / 6, 178 - h * i / 6, 1, 1, "#ffffff"); }
+}
+const NOTES = [[235,243,"#ffd24a"],[241,243,"#ff8fb1"],[247,243,"#7dffb0"],[235,249,"#8fb4ff"],[241,249,"#ffb35c"],[247,249,"#c08cff"]];
+function drawIdeaRoom() {
+  R(b, 232, 240, 24, 16, "#56627a"); R(b, 233, 241, 22, 14, "#eef2f8"); R(b, 234, 256, 20, 1, "#9aa6bd");
+  R(b, 259, 252, 6, 6, "#2c3340"); R(b, 260, 250, 4, 2, "#9aa6bd");
+  for (const [x, y, c] of [[234,274,"#f2efe6"],[278,262,"#f2efe6"],[277,272,"#ffd24a"]]) R(b, x, y, 3, 2, c);
+}
+function drawBulb(x, y, on) {
+  if (on) { g.save(); g.globalAlpha = .28; g.fillStyle = "#ffe14a"; g.beginPath(); g.arc(x + .5, y - 5, 7, 0, Math.PI * 2); g.fill(); g.restore(); }
+  const c = on ? "#ffe14a" : "#56627a"; R(g, x - 1, y - 8, 3, 1, c); R(g, x - 2, y - 7, 5, 3, c); R(g, x - 1, y - 4, 3, 1, c); R(g, x - 1, y - 3, 3, 2, "#9aa6bd"); if (on) R(g, x - 1, y - 7, 1, 1, "#ffffff");
+}
+function drawIdeaLab(t) {
+  const a = agent("idea-lab"), work = a && a.state === "working";
+  NOTES.forEach(([x, y, c], i) => { if (work && Math.floor(t * 1.5) % 7 < i) return; R(g, x, y, 5, 5, c); R(g, x + 1, y + 1, 3, 1, "rgba(0,0,0,.35)"); R(g, x + 1, y + 3, 2, 1, "rgba(0,0,0,.35)"); });
+  drawBulb(261, 251, work || Math.sin(t * .8) > -.6);
+}
+
+function drawLoungeRoom() {
+  R(b, 614, 22, 172, 102, "#05070b"); R(b, 612, 124, 176, 3, "#3a2f52"); R(b, 614, 127, 172, 2, "#1a1428");
+  R(b, 616, 26, 168, 95, "#000");
+  for (let y = 176; y < 384; y += 8) for (let x = 634; x < 784; x += 8) R(b, x, y, 8, 8, (x + y) / 8 % 2 ? "#2a1830" : "#24142a");
+  for (let y = 180; y < 384; y += 12) { R(b, 616, y, 2, 2, "#ffb03a"); R(b, 631, y, 1, 2, "#6a4a1a"); }
+  R(b, 616, 140, 16, 22, "#c4202f"); R(b, 618, 143, 12, 10, "#ffe9a8"); R(b, 616, 140, 16, 2, "#ffffff"); for (const [x, y] of [[619,148],[622,146],[626,149],[624,151],[628,147]]) R(b, x, y, 2, 2, "#ffffff");
+  R(b, 616, 170, 15, 24, "#1f4fb8"); R(b, 618, 173, 7, 13, "#9fe2ff"); R(b, 627, 174, 2, 6, "#ffd24a"); R(b, 618, 188, 8, 3, "#0b0e14"); for (let i = 0; i < 3; i++) R(b, 619, 175 + i * 4, 5, 2, ["#ff3b5c","#5cff9d","#ffb03a"][i]);
+}
+function drawSeat(x, y) {
+  R(g, x - 11, y - 8, 22, 10, "#4a1022"); R(g, x - 10, y - 9, 20, 9, "#8f2342"); R(g, x - 10, y - 9, 20, 1, "#c23a5e"); R(g, x - 1, y - 8, 1, 8, "#6f1832");
+  R(g, x - 13, y - 6, 3, 8, "#3a0c1a"); R(g, x + 10, y - 6, 3, 8, "#3a0c1a");
+}
+function drawChatBox() {
+  if (!CHAT.on) return;
+  R(g, CHATBOX.x - 2, CHATBOX.y - 2, CHATBOX.w + 4, CHATBOX.h + 4, "#3a2f52"); R(g, CHATBOX.x - 2, CHATBOX.y - 2, CHATBOX.w + 4, 1, "#6b5a8f"); R(g, CHATBOX.x, CHATBOX.y, CHATBOX.w, CHATBOX.h, "#0c0912");
+  for (const x of [CHATBOX.x + 20, CHATBOX.x + CHATBOX.w - 24]) R(g, x, CHATBOX.y + CHATBOX.h + 2, 4, 4, "#2a2238");
+}
+function drawLounge(t) {
+  drawChatBox();
+  if (!TV.on) return;
+  const k = .07 + .03 * Math.sin(t * 7) * Math.sin(t * 2.3), c = TV.mode === "live" ? "255,90,120" : "140,190,255";
+  const gr = g.createLinearGradient(0, 124, 0, 300); gr.addColorStop(0, `rgba(${c},${k * 2.4})`); gr.addColorStop(1, `rgba(${c},0)`);
+  g.fillStyle = gr; g.beginPath(); g.moveTo(618, 127); g.lineTo(782, 127); g.lineTo(786, 300); g.lineTo(614, 300); g.fill();
+}
+const TV = { on: localStorage.getItem("hq-tv") !== "off", mode: null, list: [], bag: [], item: null, big: false, sound: false, fails: 0 };
+const CHANNEL = "itsprovisionzz";
+const tvBox = document.getElementById("tv"), tvVid = document.getElementById("tvvid"), tvLive = document.getElementById("tvlive");
+
+async function tvList() { try { const r = await fetch("/tv.json", { cache: "no-store" }); if (r.ok) TV.list = (await r.json()).items; } catch (e) {} }
+async function tvNext() {
+  if (!TV.on || TV.mode !== "video") return;
+  if (!TV.bag.length) {
+    await tvList();
+    const mix = k => TV.list.filter(i => i.kind === k).map(i => [Math.random(), i]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+    const f = mix("finished"), v = mix("vod");
+    while (f.length || v.length) { if (f.length) TV.bag.push(f.shift()); if (v.length) TV.bag.push(v.shift()); }
+  }
+  if (TV.mode !== "video") return;
+  TV.item = TV.bag.shift() || null;
+  if (!TV.item) { tvLabel(); setTimeout(tvNext, 60000); return; }
+  tvVid.src = "/tv/video?i=" + TV.item.id; tvVid.muted = !TV.sound;
+  tvVid.play().catch(() => {}); tvLabel();
+}
+tvVid.addEventListener("loadedmetadata", () => {
+  TV.until = 0;
+  if (TV.item && TV.item.kind === "vod" && tvVid.duration > 1200) {
+    tvVid.currentTime = tvVid.duration * (.05 + Math.random() * .8); TV.until = tvVid.currentTime + 600;
+  }
+});
+tvVid.addEventListener("playing", () => { TV.fails = 0; });
+tvVid.addEventListener("timeupdate", () => { if (TV.until && tvVid.currentTime > TV.until && !TV.big) { TV.until = 0; tvNext(); } });
+tvVid.addEventListener("ended", tvNext);
+tvVid.addEventListener("error", () => { if (TV.mode === "video" && TV.item) setTimeout(tvNext, ++TV.fails > 4 ? 60000 : 800); });
+
+function tvSync() {
+  const live = STATUS && STATUS.live;
+  const chat = live === "LIVE" || live === "UNKNOWN" && CHAT.on;
+  if (chat !== CHAT.on) { CHAT.on = chat; tvPlace(); }
+  const look = !MOB.matches || TV.big || focusRoom() === "lounge";
+  const mode = !TV.on ? "off" : !look ? "wait" : live === "LIVE" ? "live" : live === "UNKNOWN" && TV.mode === "live" ? "live" : "video";
+  if (mode === TV.mode) return;
+  TV.mode = mode;
+  tvVid.pause(); tvVid.removeAttribute("src"); tvVid.load(); tvLive.src = "about:blank"; TV.item = null;
+  TV.sound = false;
+  tvVid.style.display = mode === "video" ? "block" : "none"; tvLive.style.display = mode === "live" ? "block" : "none";
+  if (mode === "live") tvLive.src = `https://player.twitch.tv/?channel=${CHANNEL}&parent=${location.hostname}&muted=true&autoplay=true`;
+  if (mode === "video") tvNext();
+  tvLabel(); tvPlace();
+}
+function tvLabel() {
+  const i = TV.item, txt = TV.mode === "live" ? "● LIVE NOW" : TV.mode === "off" ? "Screen is off" : TV.mode === "wait" ? "" : i ? (i.kind === "vod" ? "OLD STREAM: " : "VIDEO: ") + i.title : "No videos found";
+  TV.label = txt;
+  document.getElementById("tvtitle").textContent = txt;
+  document.getElementById("tvtitle").style.color = TV.mode === "live" ? "#ff5c7a" : "#ffb3d0";
+  const s = document.getElementById("tvsound"); s.textContent = TV.sound ? "🔊 Sound on" : "🔇 Sound off";
+  s.style.display = document.getElementById("tvskip").style.display = TV.mode === "video" ? "" : "none";
+  document.getElementById("tvoff").textContent = TV.on ? "Turn screen off" : "Turn screen on";
+  tvBox.classList.toggle("dark", TV.mode === "off");
+}
+function tvPlace() {
+  const v = view.getBoundingClientRect(), st = document.getElementById("stage").getBoundingClientRect(); let k = v.width / VW;
+  tvBox.classList.toggle("big", TV.big); tvBox.classList.toggle("live", TV.mode === "live");
+  chatPlace(v, st);
+  if (TV.big) { tvBox.style.cssText = ""; tvLive.style.cssText = `display:${TV.mode === "live" ? "block" : "none"}`; return; }
+  if (MOB.matches) k = CAM.z;
+  const w = SCREEN.w * k, h = SCREEN.h * k, [ox, oy] = MOB.matches ? camOff() : [v.left - st.left, v.top - st.top];
+  tvBox.style.cssText = `left:${ox + (SCREEN.x + OX) * k}px;top:${oy + (SCREEN.y + OY) * k}px;width:${w}px;height:${h}px`;
+  tvLive.style.cssText = `display:${TV.mode === "live" ? "block" : "none"};width:100%;height:100%`;
+}
+function tvOpen(big) { TV.big = big; if (!big && TV.sound) { TV.sound = false; tvVid.muted = true; } tvLabel(); tvPlace(); }
+document.getElementById("tvclick").onclick = () => MOB.matches && focusRoom() !== "lounge" ? goRoom("lounge") : tvOpen(true);
+document.getElementById("tvclose").onclick = () => tvOpen(false);
+document.getElementById("tvskip").onclick = tvNext;
+document.getElementById("tvsound").onclick = () => { TV.sound = !TV.sound; tvVid.muted = !TV.sound; tvLabel(); };
+document.getElementById("tvoff").onclick = () => { TV.on = !TV.on; localStorage.setItem("hq-tv", TV.on ? "on" : "off"); tvSync(); };
+addEventListener("keydown", e => { if (e.key === "Escape" && TV.big) tvOpen(false); });
+addEventListener("resize", () => requestAnimationFrame(tvPlace));
+document.addEventListener("visibilitychange", () => { if (TV.mode === "video") document.hidden ? tvVid.pause() : tvVid.play().catch(() => {}); });
+
+function drawTvText(c, t) {
+  const x = (SCREEN.x + SCREEN.w / 2) * S, live = TV.mode === "live";
+  c.font = `bold ${fpx(4, 9)}px Consolas, monospace`;
+  let s = live ? MOB.matches ? "● LIVE - TAP TO OPEN" : "● LIVE - CLICK TO OPEN" : TV.label || ""; while (s.length > 6 && c.measureText(s).width > 92 * S) s = s.replace(/.…?$/, "…");
+  c.fillStyle = live ? (Math.floor(t * 2) % 2 ? "#ff2448" : "#ff8aa0") : "#c9a0b8"; c.fillText(s, x, 136 * S);
+}
+const CHAT = { ws: null, wait: 2000, seen: 0, on: false };
+const chatBox = document.getElementById("chat"), chatList = document.getElementById("chatlist"), chatSt = document.getElementById("chatst");
+function chatPlace(v, st) {
+  const mob = MOB.matches, k = mob ? CAM.z : v.width / VW, [ox, oy] = mob ? camOff() : [v.left - st.left, v.top - st.top];
+  const show = CHAT.on && (!mob || focusRoom() === "lounge"), end = chatAtEnd();
+  chatBox.style.cssText = show ? `left:${ox + (CHATBOX.x + OX) * k}px;top:${oy + (CHATBOX.y + OY) * k}px;width:${CHATBOX.w * k}px;height:${CHATBOX.h * k}px;font-size:${Math.max(10.5, Math.min(15, 7 * k))}px` : "display:none";
+  if (end) chatList.scrollTop = 1e9;
+}
+const chatAtEnd = () => chatList.scrollHeight - chatList.scrollTop - chatList.clientHeight < 30;
+function chatAdd(row) {
+  const end = chatAtEnd(); const h = chatList.querySelector(".hint"); if (h) h.remove();
+  chatList.append(row); while (chatList.children.length > 150) chatList.firstChild.remove();
+  if (end) chatList.scrollTop = 1e9;
+}
+function chatHint(s) { if (!chatList.children.length || chatList.querySelector(".hint")) { const d = document.createElement("div"); d.className = "hint"; d.textContent = s; chatList.replaceChildren(d); } }
+function chatText(row, text, emotes) {
+  const ch = [...text], cut = [];
+  for (const e of (emotes || "").split("/")) { const [id, at] = e.split(":"); if (!at || !/^[\w-]+$/.test(id)) continue;
+    for (const r of at.split(",")) { const [p, q] = r.split("-").map(Number); if (q >= p) cut.push([p, q, id]); } }
+  let i = 0;
+  for (const [p, q, id] of cut.sort((m, n) => m[0] - n[0])) { if (p < i) continue;
+    row.append(ch.slice(i, p).join("")); const im = new Image(); im.alt = ch.slice(p, q + 1).join(""); im.title = im.alt;
+    im.onload = () => { if (CHAT.end) chatList.scrollTop = 1e9; }; im.src = `https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/1.0`; row.append(im); i = q + 1; }
+  row.append(ch.slice(i).join(""));
+}
+function chatLine(line) {
+  if (line.startsWith("PING")) { CHAT.ws.send("PONG" + line.slice(4)); return; }
+  const m = line.match(/^(?:@(\S+) )?:(\S+) (\w+)((?: (?!:)\S+)*)(?: :(.*))?$/); if (!m) return;
+  const un = v => v.replace(/\\(.)/g, (_, c) => ({ s: " ", ":": ";", r: "", n: " " })[c] ?? c);
+  const tag = Object.fromEntries((m[1] || "").split(";").map(x => { const i = x.indexOf("="); return [x.slice(0, i), un(x.slice(i + 1))]; }));
+  const cmd = m[3], text = m[5] || "", user = m[2].split("!")[0];
+  if (cmd === "366") { CHAT.wait = 2000; chatSt.textContent = "connected"; chatHint("Connected. New messages show up here."); }
+  else if (cmd === "RECONNECT") CHAT.ws.close();
+  else if (cmd === "CLEARCHAT") { for (const r of [...chatList.children]) if (!text || r.dataset.u === text) r.remove(); }
+  else if (cmd === "CLEARMSG") { for (const r of [...chatList.children]) if (r.dataset.id === tag["target-msg-id"]) r.remove(); }
+  else if (cmd === "PRIVMSG" || cmd === "USERNOTICE") {
+    CHAT.end = chatAtEnd();
+    if (cmd === "USERNOTICE" && tag["system-msg"]) { const e = document.createElement("div"); e.className = "ev"; e.textContent = "★ " + tag["system-msg"]; chatAdd(e); if (!text) return; }
+    const row = document.createElement("div"), nm = document.createElement("b"), me = text.match(/^\x01ACTION (.*)\x01$/), bd = tag.badges || "";
+    row.dataset.u = tag.login || user; row.dataset.id = tag.id || "";
+    const icon = /broadcaster\//.test(bd) ? "👑" : /moderator\//.test(bd) ? "🛡️" : /vip\//.test(bd) ? "💎" : /subscriber\//.test(bd) ? "⭐" : "";
+    if (icon) { const s = document.createElement("span"); s.className = "bd"; s.textContent = icon; row.append(s); }
+    nm.textContent = tag["display-name"] || tag.login || user;
+    const col = /^#[0-9a-f]{6}$/i.test(tag.color || "") ? tag.color : BOOK_COLS[hashStr(nm.textContent) % BOOK_COLS.length];
+    nm.style.color = `color-mix(in srgb, ${col} 65%, white)`;
+    row.append(nm, me ? " " : ": "); chatText(row, me ? me[1] : text, tag.emotes); chatAdd(row);
+  }
+}
+function chatStart() {
+  const ws = CHAT.ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
+  chatSt.textContent = "connecting…"; chatHint("Connecting to your chat…"); CHAT.seen = Date.now();
+  ws.onopen = () => { ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands"); ws.send("NICK justinfan" + (10000 + Math.floor(Math.random() * 80000))); ws.send("JOIN #" + CHANNEL); };
+  ws.onmessage = e => { CHAT.seen = Date.now(); for (const l of e.data.split("\r\n")) if (l) try { chatLine(l); } catch (err) { console.warn("chat line", err); } };
+  ws.onclose = () => { chatSt.textContent = "reconnecting…"; setTimeout(chatStart, CHAT.wait); CHAT.wait = Math.min(60000, CHAT.wait * 2); };
+}
+setInterval(() => { if (CHAT.ws && CHAT.ws.readyState < 2 && Date.now() - CHAT.seen > 420000) CHAT.ws.close(); }, 30000);
+let BRAIN = null, LAYOUT = {}, openRel = null, noteHist = [];
+const BOOK_COLS = ["#c94a3a", "#3a62c9", "#ffd24a", "#2fbf6e", "#b07cff", "#ff6ad5", "#4fe3ff", "#ff9a3c", "#e8e2d0"];
+function hashStr(s) { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); }
+
+async function pollBrain() {
+  try {
+    const r = await fetch("/brain.json", { cache: "no-store" }); if (!r.ok) return;
+    const d = await r.json();
+    const sig = d.notes.map(n => n.name + n.links.join()).join("|");
+    d._sig = sig;
+    if (!BRAIN || sig !== BRAIN._sig) layoutBrain(d); else d._edges = BRAIN._edges;
+    BRAIN = d; renderBrain();
+  } catch (e) {}
+}
+function layoutBrain(d) {
+  const ns = d.notes.map((n, i) => ({ n, x: Math.cos(i * 2.4) * (.15 + i * .02), y: Math.sin(i * 2.4) * (.15 + i * .02), vx: 0, vy: 0 }));
+  const idx = Object.fromEntries(ns.map((p, i) => [p.n.name, i]));
+  const edges = [];
+  for (const p of ns) for (const l of p.n.links) if (idx[l] !== undefined) edges.push([idx[p.n.name], idx[l]]);
+  for (let it = 0; it < 400; it++) {
+    for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) {
+      const a = ns[i], c = ns[j]; let dx = a.x - c.x, dy = a.y - c.y; const d2 = dx * dx + dy * dy + .0004;
+      const f = .004 / d2; a.vx += dx * f; a.vy += dy * f; c.vx -= dx * f; c.vy -= dy * f;
+    }
+    for (const [i, j] of edges) { const a = ns[i], c = ns[j]; const dx = c.x - a.x, dy = c.y - a.y;
+      a.vx += dx * .004; a.vy += dy * .004; c.vx -= dx * .004; c.vy -= dy * .004; }
+    for (const p of ns) { p.vx -= p.x * .003; p.vy -= p.y * .003; p.x += p.vx; p.y += p.vy; p.vx *= .6; p.vy *= .6; }
+  }
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const p of ns) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  LAYOUT = {};
+  for (const p of ns) LAYOUT[p.n.name] = [(p.x - x0) / ((x1 - x0) || 1), (p.y - y0) / ((y1 - y0) || 1)];
+  d._edges = edges.map(([i, j]) => [ns[i].n.name, ns[j].n.name]);
+}
+function drawBrainRoom(t) {
+  if (!BRAIN) return;
+  const books = [...BRAIN.notes].sort((p, q) => p.name.localeCompare(q.name));
+  books.forEach((n, i) => {
+    const shelf = Math.floor(i / 12), slot = i % 12; if (shelf > 2) return;
+    const h = 7 + hashStr(n.name) % 3, x = 523 + slot * 5, y = [36, 50, 64][shelf] - h;
+    const col = BOOK_COLS[hashStr(n.name) % BOOK_COLS.length];
+    R(g, x, y, 4, h, n.today ? col : shade(col, .55)); R(g, x, y + 2, 4, 1, "rgba(0,0,0,.35)");
+    if (n.recent) {
+      const k = (Math.sin(t * 4 + i) + 1) / 2;
+      g.save(); g.globalAlpha = .35 + k * .5; g.strokeStyle = "#ffffff"; g.strokeRect(x - .5, y - .5, 5, h + 1); g.restore();
+      if (Math.random() < .08) spark(x + 2, y, "#5cff9d", (Math.random() - .5) * 6, -10, 1);
+    }
+  });
+  const [hx, hy] = HOLO, rot = Math.cos(t * .35);
+  g.save(); g.globalAlpha = .1 + .04 * Math.sin(t * 2); g.fillStyle = "#5cff9d";
+  g.beginPath(); g.moveTo(hx - 8, hy + 24); g.lineTo(hx + 8, hy + 24); g.lineTo(hx + 22, hy - 16); g.lineTo(hx - 22, hy - 16); g.fill(); g.restore();
+  const P = name => { const p = LAYOUT[name]; if (!p) return null; return [hx + (p[0] - .5) * 40 * rot, hy - 14 + p[1] * 26]; };
+  g.strokeStyle = "rgba(92,255,157,.28)"; g.lineWidth = .5;
+  for (const [a, c] of BRAIN._edges || []) { const p = P(a), q = P(c); if (p && q) { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); } }
+  for (const n of BRAIN.notes) {
+    const p = P(n.name); if (!p) continue;
+    const on = n.recent && Math.floor(t * 3) % 2;
+    R(g, p[0] - (n.links.length > 3 ? 1 : .5), p[1] - .5, n.links.length > 3 ? 2 : 1, n.links.length > 3 ? 2 : 1, on ? "#ffffff" : "#5cff9d");
+  }
+  if (Math.random() < .05) spark(hx + (Math.random() - .5) * 30, hy + 10, "#5cff9d", 0, -4, 1.5);
+}
+function inlineMd(s) {
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/!?\[\[([^\]|#^]+)(?:[#^][^\]|]*)?(?:\|([^\]]*))?\]\]/g, (m, name, alias) => {
+    const n = BRAIN && BRAIN.notes.find(x => x.name.toLowerCase() === name.trim().toLowerCase());
+    return n ? `<span class="wl" data-rel="${esc(n.rel)}">${alias || name}</span>` : `<span class="wl missing">${alias || name}</span>`;
+  });
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '$1 <span class="url">($2)</span>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/__([^_]+)__/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>").replace(/(^|\W)_([^_\s][^_]*)_(?=\W|$)/g, "$1<em>$2</em>");
+  s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>").replace(/==([^=]+)==/g, '<mark>$1</mark>');
+  s = s.replace(/(^|\s)(#[A-Za-z][\w/-]*)/g, '$1<span class="tag">$2</span>');
+  return s;
+}
+
+function renderMd(text) {
+  text = text.replace(/^---\n[\s\S]*?\n---\n/, "");
+  const lines = text.replace(/\r/g, "").split("\n"), out = [];
+  let i = 0;
+  const listStack = [];
+  const closeLists = (to = 0) => { while (listStack.length > to) out.push(`</${listStack.pop().tag}>`); };
+  while (i < lines.length) {
+    const L = lines[i];
+    if (/^```/.test(L)) { closeLists(); const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(esc(lines[i++])); i++;
+      out.push(`<pre><code>${buf.join("\n")}</code></pre>`); continue; }
+    let m;
+    if ((m = L.match(/^(#{1,6})\s+(.*)/))) { closeLists(); out.push(`<h${m[1].length}>${inlineMd(m[2])}</h${m[1].length}>`); i++; continue; }
+    if (/^\s*(---|\*\*\*|___)\s*$/.test(L)) { closeLists(); out.push("<hr>"); i++; continue; }
+    if (/^\s*\|.*\|\s*$/.test(L) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      closeLists(); const cells = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => inlineMd(c.trim()));
+      let h = `<table><tr>${cells(L).map(c => `<th>${c}</th>`).join("")}</tr>`; i += 2;
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) h += `<tr>${cells(lines[i++]).map(c => `<td>${c}</td>`).join("")}</tr>`;
+      out.push(h + "</table>"); continue;
+    }
+    if ((m = L.match(/^>\s?(.*)/))) { closeLists(); const buf = []; while (i < lines.length && (m = lines[i].match(/^>\s?(.*)/))) { buf.push(inlineMd(m[1])); i++; }
+      out.push(`<blockquote>${buf.join("<br>")}</blockquote>`); continue; }
+    if ((m = L.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)/))) {
+      const depth = Math.floor(m[1].replace(/\t/g, "  ").length / 2) + 1, tag = /\d/.test(m[2]) ? "ol" : "ul";
+      while (listStack.length < depth) { listStack.push({ tag }); out.push(`<${tag}>`); }
+      closeLists(depth);
+      let body = m[3];
+      body = body.replace(/^\[ \]\s*/, "☐ ").replace(/^\[[xX]\]\s*/, "☑ ");
+      out.push(`<li>${inlineMd(body)}</li>`); i++; continue;
+    }
+    if (!L.trim()) { closeLists(); i++; continue; }
+    closeLists(); const buf = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|```|>|\s*([-*+]|\d+[.)])\s|\s*\|)/.test(lines[i])) buf.push(inlineMd(lines[i++]));
+    if (buf.length) out.push(`<p>${buf.join("<br>")}</p>`); else { out.push(`<p>${inlineMd(lines[i++])}</p>`); }
+  }
+  closeLists();
+  return out.join("\n");
+}
+
+async function openNote(rel, push = true) {
+  try {
+    const r = await fetch("/note?p=" + encodeURIComponent(rel), { cache: "no-store" }); if (!r.ok) return;
+    const n = await r.json();
+    if (push && openRel && openRel !== rel) noteHist.push(openRel);
+    briefAt = -1; document.getElementById("reader").className = "";
+    openRel = rel;
+    const meta = BRAIN && BRAIN.notes.find(x => x.rel === rel);
+    document.getElementById("rtitle").textContent = n.name;
+    document.getElementById("rwhen").textContent = meta ? "changed " + meta.changed : "";
+    document.getElementById("rback").style.visibility = noteHist.length ? "visible" : "hidden";
+    document.getElementById("md").innerHTML = renderMd(n.text);
+    document.getElementById("md").scrollTop = 0;
+    document.getElementById("reader").style.display = "flex";
+    renderBrain();
+  } catch (e) {}
+}
+function closeReader() { document.getElementById("reader").style.display = "none"; openRel = null; noteHist = []; briefAt = -1; renderBrain(); }
+document.getElementById("rclose").onclick = closeReader;
+document.getElementById("rback").onclick = () => { const p = noteHist.pop(); if (p) openNote(p, false); };
+document.getElementById("robs").onclick = () => openRel && fetch("/open-obsidian", { method: "POST", headers: { "X-HQ": "1" }, body: JSON.stringify({ p: openRel }) });
+addEventListener("keydown", e => { if (e.key === "Escape") closeReader(); });
+document.addEventListener("click", e => { const w = e.target.closest(".wl[data-rel]"); if (w) openNote(w.dataset.rel); });
+let BRIEFS = [], briefAt = -1, briefErr = "";
+const briefKey = x => x.day + "@" + x.mtime;
+let briefRead = localStorage.getItem("hq-brief") || "";
+const briefNew = () => BRIEFS.length > 0 && briefKey(BRIEFS[0]) !== briefRead;
+const briefDate = d => new Date(d + "T12:00:00");
+const dayStamp = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const briefLabel = () => BRIEFS.length && BRIEFS[0].day === dayStamp() ? "Read today's brief" : "Read the latest brief";
+const inBoard = (x, y) => x >= NB.x && x < NB.x + NB.w && y >= NB.y && y < NB.y + NB.h;
+async function pollBriefs() {
+  try {
+    const r = await fetch("/briefs.json", { cache: "no-store" });
+    briefErr = r.ok ? "" : "HQ needs a restart before it can show the briefs.";
+    if (!r.ok) return;
+    const open = briefAt >= 0 && BRIEFS[briefAt] ? BRIEFS[briefAt].day : null;
+    BRIEFS = (await r.json()).briefs;
+    if (open) { briefAt = BRIEFS.findIndex(x => x.day === open); briefNav(); }
+  } catch (e) { briefErr = "Can't reach HQ right now."; }
+}
+function briefNav() { document.getElementById("bolder").disabled = briefAt < 0 || briefAt >= BRIEFS.length - 1; document.getElementById("bnewer").disabled = briefAt <= 0; }
+async function openBrief(i) {
+  await pollBriefs();
+  const x = BRIEFS[i], box = document.getElementById("reader"), md = document.getElementById("md");
+  let full = null, text = briefErr || "No briefs saved yet. BRIEF BOT writes one every day around 2 PM.";
+  if (x) try { const r = await fetch("/brief?d=" + x.day, { cache: "no-store" }); full = r.ok ? await r.json() : null; text = full ? full.text : "That brief couldn't be opened."; } catch (e) { text = "Can't reach HQ right now."; }
+  openRel = null; noteHist = []; briefAt = x ? i : -1; briefNav();
+  document.getElementById("rtitle").textContent = x ? (x.day === dayStamp() ? "Today's brief" : briefDate(x.day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })) : "Daily brief";
+  document.getElementById("rwhen").textContent = x ? "saved " + new Date(x.mtime * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+  md.innerHTML = full && full.needs ? briefHtml(full) : renderMd(text); md.scrollTop = 0;
+  box.className = "news"; box.style.display = "flex";
+  if (x && i === 0) { briefRead = briefKey(x); localStorage.setItem("hq-brief", briefRead); }
+}
+function briefHtml(b) {
+  const card = n => `<div class="chk ${n.done ? "on" : ""}"><button data-check="${n.key}" data-day="${b.day}" data-to="${n.done ? "" : "1"}">${n.done ? "↩ Undo" : "✓ Check"}</button><div>${renderMd(n.md)}</div></div>`;
+  const open = b.needs.filter(n => !n.done), done = b.needs.filter(n => n.done); let posting = "";
+  const html = b.text.split(/^(?=## )/m).map(sec => {
+    if (/^## needs you/i.test(sec)) return `<h2>Needs you${open.length ? ` (${open.length})` : ""}</h2>${b.needs.length && !open.length ? `<p class="allok">✓ All checked off. Nothing here needs you.</p>` : ""}${open.map(card).join("")}${renderMd(b.rest)}`;
+    if (/^## posting today/i.test(sec)) { if (b.posting_done) { posting = sec; return ""; } return renderMd(sec) + `<p><button class="chkall" data-check="posting" data-day="${b.day}" data-to="1">✓ I've read what's posting</button></p>`; }
+    return renderMd(sec);
+  }).join("");
+  return html + (done.length || posting ? `<h2>Already checked</h2>${done.map(card).join("")}${posting ? `<div class="dimsec">${renderMd(posting)}<p><button class="chkall" data-check="posting" data-day="${b.day}" data-to="">↩ Undo</button></p></div>` : ""}` : "");
+}
+async function checkBrief(n) {
+  const { check, day, to } = n.dataset, was = n.textContent; n.disabled = true;
+  if (!await hqPost("/brief-check", { d: day, key: check, done: !!to })) { n.disabled = false; n.textContent = "Try again"; setTimeout(() => { n.textContent = was; }, 2500); return; }
+  const md = document.getElementById("md"), top = md.scrollTop;
+  try { const b = await (await fetch("/brief?d=" + day, { cache: "no-store" })).json(); if (briefAt >= 0 && BRIEFS[briefAt] && BRIEFS[briefAt].day === day) { md.innerHTML = briefHtml(b); md.scrollTop = top; } } catch (e) {}
+  poll();
+}
+document.getElementById("bolder").onclick = () => openBrief(briefAt + 1);
+document.getElementById("bnewer").onclick = () => openBrief(briefAt - 1);
+document.getElementById("sel").addEventListener("click", e => { const n = e.target.closest(".rd"); if (n) mOpen(n.dataset.open); });
+const MAIL_ID = "bot-mail", SPONSORS = { toString: () => window.HQ_SPONSORS || "#" };
+let MAIL = { mails: [] };
+const needsYou = id => { const a = STATUS && STATUS.agents.find(x => x.id === id); return a && a.state === "needs_you" ? a : null; };
+const botBtn = a => ({ "daily-brief": ["brief", "📰 " + briefLabel()], [KART_ID]: ["mapq", needsYou(KART_ID) ? "❓ Answer MAP BOT" : "🎬 Pick this week's video"], [MAIL_ID]: ["mail", "📬 Open the mailbox"] })[a.id];
+const hqPost = (url, data) => fetch(url, { method: "POST", headers: { "X-HQ": "1" }, body: JSON.stringify(data) }).then(r => r.ok, () => false);
+function openBox(cls, title, when, html) {
+  const box = document.getElementById("reader"), md = document.getElementById("md");
+  openRel = null; noteHist = []; briefAt = -1; document.getElementById("rtitle").textContent = title; document.getElementById("rwhen").textContent = when;
+  md.innerHTML = html; md.scrollTop = 0; box.className = cls; box.style.display = "flex";
+}
+const OLD_SERVER = `<p class="warn">HQ needs a restart before this works.</p>`;
+async function openMapQ() {
+  let q = null; try { const r = await fetch("/mapq.json", { cache: "no-store" }); if (r.ok) q = await r.json(); } catch (e) {}
+  const a = needsYou(KART_ID);
+  openBox("ask", "MAP BOT asks", q ? q.week : "", !q ? OLD_SERVER : `<h1>Which long video goes up this week?</h1>
+    <p class="dim">${esc(q.week)}. ${q.picked ? `Your pick right now: <strong>${esc(q.picked)}</strong>. You can change it in HQ on your PC.` : "Picking from here isn't ready yet. For now, pick in HQ on your PC."}</p>
+    <div class="opts">${q.options.map(o => `<button data-pick="${esc(o.title)}" class="${q.picked && o.plan ? "on" : ""}"><b>${esc(o.title)}</b>${o.plan ? `<i class="plan">${q.picked ? "YOUR PICK" : "MAP BOT'S PLAN"}</i>` : ""}<i class="${o.ready ? "" : "step"}">${o.ready ? "READY" : "NEEDS A STEP FIRST"}</i>${esc(o.note)}</button>`).join("")}</div>
+    <form class="own"><input id="ownpick" maxlength="80" placeholder="Something else? Type it here" aria-label="Another video"><button>Save</button></form>
+    <p id="qerr" class="warn" hidden>That didn't save. Try again.</p>
+    <div class="acts"><button data-open="Content Roadmap.md">Read the full plan</button>${a ? `<button data-clear="${KART_ID}">Not now, just clear the alert</button>` : ""}</div>`);
+}
+async function savePick(title) {
+  if (!title.trim()) return;
+  for (const b2 of document.querySelectorAll("#md button")) b2.disabled = true;
+  if (!await hqPost("/map-pick", { pick: title })) { for (const b2 of document.querySelectorAll("#md button")) b2.disabled = false; document.getElementById("qerr").hidden = false; return; }
+  openBox("ask", "MAP BOT", "", `<h1>✓ Locked in</h1><p>This week's long video: <strong>${esc(title)}</strong></p><p class="dim">Saved in your Content Roadmap and your Log. MAP BOT is getting back in the kart.</p>
+    <div class="acts"><button data-close="1">Watch MAP BOT go</button><button data-open="mapq">Change my pick</button><button data-open="Content Roadmap.md">Read the full plan</button></div>`);
+  poll();
+}
+const ON_PC = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+const SEND_BTN = txt => ON_PC ? `<button data-sponsors="1">${txt}</button>` : `<a class="hqb" href="${SPONSORS}" target="_blank" rel="noopener noreferrer">${txt} ↗</a>`;
+async function pollMail() { try { const r = await fetch("/mailbox.json", { cache: "no-store" }); if (r.ok) { MAIL = await r.json(); MAIL.ok = true; } } catch (e) {} }
+const mailDay = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const mailWaiting = () => MAIL.mails.filter(m => m.status === "waiting" && !m.marked).length;
+async function openMail() {
+  await pollMail();
+  const row = m => `<details data-mail="${esc(m.id)}"><summary><b>${esc(m.brand)}</b><span>${esc(m.from)} · ${mailDay(m.last)} · ${esc(m.tag)}</span><span>${esc(m.summary)}</span></summary><div>
+    ${m.marked ? `<p class="warn">You marked this one as sent, but MAIL BOT can't find your answer in Gmail. Check that it really went out.</p>` : ""}
+    ${m.risk.level !== "none" ? `<p class="warn ${m.risk.level === "danger" ? "danger" : ""}"><strong>Careful:</strong> ${esc(m.risk.why)}</p>` : ""}
+    ${m.msgs.map(x => `<div class="msg ${x.me ? "me" : ""}"><small>${x.me ? "YOU" : esc(x.n)} · ${mailDay(x.t)}</small>${esc(x.b)}</div>`).join("")}
+    ${m.reply ? `<div class="msg rep"><small>SUGGESTED ANSWER (not sent)</small><span class="rtxt">${esc(m.reply)}</span></div>${m.fill.length ? `<p class="dim">Fill in first: ${esc(m.fill.join("; "))}</p>` : ""}` : ""}
+    <div class="acts">${m.reply ? SEND_BTN("✉ Go send this reply") : ""}${m.reply ? `<button data-copy="1">Copy the answer</button>` : ""}${/^https:\/\/mail\.google\.com\//.test(m.gmail) ? `<a class="hqb" href="${esc(m.gmail)}" target="_blank" rel="noopener noreferrer">Open it in Gmail ↗</a>` : ""}</div></div></details>`;
+  const wait = MAIL.mails.filter(m => m.status === "waiting"), fresh = MAIL.mails.filter(m => m.status !== "waiting");
+  openBox("mail", "Mailbox", MAIL.updated ? "from " + MAIL.updated : "", !MAIL.ok ? OLD_SERVER : `<h1>${wait.length ? `${wait.length} ${wait.length === 1 ? "person is" : "people are"} waiting on you` : "Nobody is waiting on you"}</h1>
+    ${MAIL.old ? `<p class="warn">MAIL BOT has checked your Gmail since this list was saved, so it can be out of date. Your Sponsors page always has the newest.</p>` : ""}
+    <p class="dim">Tap one to read it. HQ never sends anything: <strong>Go send this reply</strong> opens your Sponsors page: tap the same brand there, then Send reply.</p>
+    ${wait.map(row).join("")}${fresh.length ? `<h2>You never answered these</h2>${fresh.map(row).join("")}` : ""}
+    <div class="acts">${SEND_BTN("Open my Sponsors page")}${needsYou(MAIL_ID) ? `<button data-clear="${MAIL_ID}">✓ I'm done, clear the alert</button>` : ""}</div>`);
+}
+function copyText(s) {
+  const x = document.createElement("textarea"); x.value = s; x.style.cssText = "position:fixed;opacity:0"; document.body.append(x); x.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} x.remove(); return ok;
+}
+document.getElementById("md").addEventListener("click", async e => {
+  const n = e.target.closest("button"); if (!n) return; const d = n.dataset;
+  if (d.check) checkBrief(n); else if (d.pick) savePick(d.pick); else if (d.open) mOpen(d.open); else if (d.close) closeReader();
+  else if (d.copy) n.textContent = copyText(n.closest("details").querySelector(".rtxt").textContent) ? "Copied ✓" : "Couldn't copy";
+  else if (d.sponsors) { const was = n.textContent; n.disabled = true; n.textContent = await hqPost("/open-sponsors", {}) ? "Opening…" : "That didn't work. Try again"; setTimeout(() => { n.disabled = false; n.textContent = was; }, 4000); }
+  else if (d.clear) { n.disabled = true; if (await hqPost("/alert-done", { id: d.clear })) { closeReader(); poll(); } else { n.disabled = false; n.textContent = "That didn't work. Try again"; } }
+});
+document.getElementById("md").addEventListener("submit", e => { e.preventDefault(); savePick(document.getElementById("ownpick").value); });
+function drawMailbox(t) {
+  if (!mailWaiting()) return;
+  const up = Math.floor(t * 2) % 2;
+  R(g, 443, 31 - up, 12, 8, "#fff6df"); R(g, 443, 31 - up, 12, 1, "#c8bfa8"); R(g, 448, 33 - up, 2, 2, "#ff3b5c"); R(g, 442, 38, 14, 1, "#2a0b22");
+  R(g, 462, 26, 3, 10, "#ff3b5c"); R(g, 465, 26, 5, 4, up ? "#ff3b5c" : "#ff8aa0");
+  g.save(); g.globalAlpha = .5 + .5 * Math.sin(t * 4); g.strokeStyle = "#ff6ad5"; g.lineWidth = 1; g.strokeRect(434.5, 26.5, 29, 33); g.restore();
+}
+const NEWS_PX = ["1001011110100010111", "1101010000100010100", "1011011100101010111", "1001010000101010001", "1001011110010100111"];
+function drawNewsboard(t) {
+  const { x, y, w } = NB, hot = briefNew();
+  R(g, x + 16, y + 2, 23, 7, "#a82a2a"); NEWS_PX.forEach((row, j) => [...row].forEach((v, i) => { if (v === "1") R(g, x + 18 + i, y + 3 + j, 1, 1, "#fff"); }));
+  const paper = (px, py, pw, ph, col, pin) => { R(g, px + 1, py + 1, pw, ph, "rgba(0,0,0,.35)"); R(g, px, py, pw, ph, col); R(g, px + (pw >> 1) - 1, py - 1, 2, 2, pin); };
+  if (BRIEFS[0]) {
+    if (hot && t % 1.2 < .8) R(g, x + 3, y + 10, 18, 18, "#ffd24a");
+    paper(x + 4, y + 11, 16, 16, "#f3ecd8", hot ? "#ff2448" : "#4fe3ff");
+    R(g, x + 6, y + 13, 12, 2, "#2a2a30"); R(g, x + 6, y + 17, 5, 5, "#4fa3c0");
+    for (const k of [0, 2, 4]) R(g, x + 12, y + 17 + k, 6, 1, "#8d8778"); for (const k of [0, 2]) R(g, x + 6, y + 23 + k, k ? 9 : 12, 1, "#8d8778");
+  }
+  BRIEFS.slice(1, 7).forEach((_, i) => {
+    const px = x + 24 + (i % 3) * 9, py = y + 11 + (i > 2 ? 9 : 0); paper(px, py, 7, 7, "#cfc7b2", ["#ffd24a", "#7dffb0", "#ff8fb1"][i % 3]);
+    R(g, px + 1, py + 2, 5, 1, "#4a4a50"); R(g, px + 1, py + 4, 4, 1, "#98917f");
+  });
+}
+
+function showTab(name) {
+  document.getElementById("t-hq").classList.toggle("on", name === "hq");
+  document.getElementById("t-brain").classList.toggle("on", name === "brain");
+  document.getElementById("tab-hq").classList.toggle("hide", name !== "hq");
+  document.getElementById("tab-brain").classList.toggle("hide", name !== "brain");
+  if (name === "brain") renderBrain();
+}
+document.getElementById("t-hq").onclick = () => showTab("hq");
+document.getElementById("t-brain").onclick = () => showTab("brain");
+
+let mapHover = null;
+const bmap = document.getElementById("bmap");
+function mapPoints() {
+  const r = bmap.getBoundingClientRect(), pad = 18, pts = {};
+  for (const n of BRAIN.notes) { const p = LAYOUT[n.name]; if (p) pts[n.name] = [pad + p[0] * (r.width - 2 * pad), pad + p[1] * (r.height - 2 * pad)]; }
+  return pts;
+}
+function drawMap() {
+  if (!BRAIN || document.getElementById("tab-brain").classList.contains("hide")) return;
+  const r = bmap.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (bmap.width !== Math.round(r.width * dpr)) { bmap.width = Math.round(r.width * dpr); bmap.height = Math.round(r.height * dpr); }
+  const c = bmap.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.width, r.height);
+  const pts = mapPoints(), t = performance.now() / 1000;
+  const linked = new Set(); const focus = mapHover || (openRel && BRAIN.notes.find(n => n.rel === openRel)?.name);
+  for (const [a, b2] of BRAIN._edges || []) if (a === focus || b2 === focus) { linked.add(a); linked.add(b2); }
+  for (const [a, b2] of BRAIN._edges || []) {
+    const p = pts[a], q = pts[b2]; if (!p || !q) continue;
+    c.strokeStyle = (a === focus || b2 === focus) ? "rgba(92,255,157,.8)" : "rgba(92,255,157,.16)"; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke();
+  }
+  c.font = "10px Consolas, monospace"; c.textAlign = "center";
+  for (const n of BRAIN.notes) {
+    const p = pts[n.name]; if (!p) continue;
+    const deg = BRAIN.notes.filter(x => x.links.includes(n.name)).length + n.links.length;
+    const rad = 3 + Math.min(7, deg * .6), hot = n.name === focus;
+    if (n.recent) { c.fillStyle = `rgba(92,255,157,${.15 + .15 * Math.sin(t * 4)})`; c.beginPath(); c.arc(p[0], p[1], rad + 5, 0, 7); c.fill(); }
+    c.fillStyle = hot ? "#ffffff" : n.today ? "#5cff9d" : "#2f8f5c"; c.beginPath(); c.arc(p[0], p[1], rad, 0, 7); c.fill();
+    if (true) {
+      c.fillStyle = hot ? "#ffffff" : "#9fdcb8"; c.fillText(n.name, p[0], p[1] - rad - 4);
+    }
+  }
+}
+function mapHit(ev) {
+  const r = bmap.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, pts = mapPoints();
+  let best = null, bd = 14;
+  for (const [name, p] of Object.entries(pts)) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = name; } }
+  return best;
+}
+bmap.addEventListener("mousemove", ev => { mapHover = mapHit(ev); bmap.style.cursor = mapHover ? "pointer" : "default"; });
+bmap.addEventListener("mouseleave", () => { mapHover = null; });
+bmap.addEventListener("click", ev => { const n = mapHit(ev); const note = n && BRAIN.notes.find(x => x.name === n); if (note) openNote(note.rel); });
+document.getElementById("bnotes").addEventListener("click", ev => { const d = ev.target.closest("[data-rel]"); if (d) openNote(d.dataset.rel); });
+
+function renderBrain() {
+  if (!BRAIN) return;
+  document.getElementById("bn").textContent = BRAIN.notes.length;
+  document.getElementById("bt").textContent = BRAIN.notes.filter(n => n.today).length;
+  document.getElementById("blog").innerHTML = BRAIN.log.slice(0, 8).map(e => `<div><span class="d">${esc(e.date)}</span>${inlineMd(e.text)}</div>`).join("")
+    || `<div class="hint">No log lines yet.</div>`;
+  document.getElementById("bnotes").innerHTML = BRAIN.notes.map(n => `<div class="${n.recent ? "recent" : ""}" data-rel="${esc(n.rel)}"
+    ${n.rel === openRel ? 'style="background:#1c3a2a"' : ""}><b>${esc(n.folder ? n.folder + " / " : "")}${esc(n.name)}</b><span>${esc(n.changed)}</span></div>`).join("");
+}
+const CAM = { mode: "map", room: null, id: null, x: W / 2, y: H / 2, z: 0, padR: 0, padB: 0, vw: 0, vh: 0, dpr: 1 };
+const MROOMS = [   // camera order for the arrows, short name, what the room is for
+  ["core", "BEACON"], ["briefing", "BRIEFING", "Daily brief and test checks."], ["map", "MAP ROOM", "MAP BOT plans the content roadmap here."], ["mail", "MAIL", "Business mail."],
+  ["tower", "TOWER", "Posting robots work here."], ["brain", "BRAIN", "Your Second Brain notes."], ["lounge", "LOUNGE"], ["workshop", "WORKSHOP", "Renders and editing."],
+  ["idea", "IDEA LAB", "Stream, skit and vlog ideas."], ["flood", "5-HOUR"], ["pump", "PUMP", "BUCKET BOT empties the water until the reset."], ["week", "WEEKLY"], ["track", "SPEEDWAY", "MAP BOT's race track."]];
+const MNAME = Object.fromEntries(MROOMS), MABOUT = Object.fromEntries(MROOMS.map(r => [r[0], r[2] || ""]));
+const roomColor = id => id === "track" ? "#ff9f43" : ROOMS[id].color;
+const el = id => document.getElementById(id), root = document.documentElement;
+const botRoom = bot => bot.id === KART_ID ? (bot.mode === undefined || kartDriving(bot) ? "track" : "map") : bot.zone || wants(bot);
+const botsIn = id => Object.values(bots).filter(x => x.a && botRoom(x) === id);
+const crewIds = () => STATUS ? STATUS.agents.map(a => a.id).filter(id => bots[id]) : [];
+function focusRoom() { return CAM.mode === "follow" ? (bots[CAM.id] ? botRoom(bots[CAM.id]) : null) : CAM.mode === "map" ? null : CAM.room; }
+function setHtml(node, html) { if (node._h !== html) { node._h = html; node.innerHTML = html; } }
+
+function mSheet(name) {
+  root.dataset.sheet = name; closeReader(); if (TV.big) tvOpen(false);
+  if (name) { showTab(name === "brain" ? "brain" : "hq"); el("panel").scrollTop = 0; }
+  mRender();
+}
+function mSet(mode, o) { Object.assign(CAM, { mode, room: null, id: null }, o); root.dataset.cam = mode; selected = CAM.id; mSheet(""); el("mbody").scrollTop = 0; renderPanel(); tvSync(); }
+const goMap = () => mSet("map"), goRoom = id => { if (id === "track") return follow(KART_ID); play("vent"); mSet("room", { room: id }); }, follow = id => { if (bots[id]) { play("follow"); mSet("follow", { id }); } };
+function mStep(d) {
+  if (CAM.mode === "follow") { const l = crewIds(); follow(l[(l.indexOf(CAM.id) + d + l.length) % l.length]); return; }
+  const l = MROOMS.map(r => r[0]).filter(r => r !== "track"); goRoom(l[(Math.max(0, l.indexOf(CAM.room)) + d + l.length) % l.length]);
+}
+
+function mRoomText(id) {
+  const u = k => { const w = usageOf(k); return w ? `${w.exact ? "" : "~"}${w.left}% left${w.reset ? " · resets in " + timeLeft(secsLeft(w)) : ""}` : "No reading yet."; };
+  if (id === "core") return STATUS.live === "LIVE" ? "You are LIVE right now." : STATUS.live === "OFFLINE" ? "Your stream is offline." : "Checking your stream...";
+  if (id === "flood") return "5-hour Claude usage: " + u("five"); if (id === "week") return "Weekly Claude usage: " + u("week");
+  if (id === "lounge") return TV.label || ""; return MABOUT[id];
+}
+const MBTN = { briefing: ["brief", "📰 Read the brief"], brain: ["notes", "Open my notes"], map: ["map", "Open the roadmap"], mail: ["mail", "📬 Open the mailbox"], idea: ["Idea Lab.md", "Open the ideas"], lounge: ["tv", "Watch big"] };
+function mRender() {
+  if (!MOB.matches || !STATUS) return;
+  const sheet = root.dataset.sheet;
+  el("mlive").textContent = STATUS.live; el("mlive").className = "live " + STATUS.live; el("mclock").textContent = (STATUS.clock.split("· ")[1] || STATUS.clock);
+  for (const n of el("mnav").children) n.classList.toggle("on", n.dataset.s === sheet && (sheet !== "" || CAM.mode === "map"));
+  const dots = id => botsIn(id).map(x => `<span class="dot" style="--d:${x.a.state === "needs_you" ? "#ff2448" : esc(x.a.color)}"></span>`).join("");
+  if (CAM.mode === "map") {
+    setHtml(el("mwho"), MROOMS.map(([id, name]) => { const l = botsIn(id), u = usageOf(id === "flood" ? "five" : id === "week" ? "week" : "-");
+      const txt = u ? `<i>${u.exact ? "" : "~"}${u.left}% left</i>` : id === "core" ? `<i>${esc(STATUS.live)}</i>` : l.length ? "" : `<i class="none">empty</i>`;
+      return `<button data-room="${id}" style="--c:${roomColor(id)}">${name}${txt}${l.map(x => `<i class="${x.a.state === "needs_you" ? "need" : ""}"><span class="dot" style="--d:${esc(x.a.color)}"></span>${esc(x.a.name)}${x.a.state === "needs_you" ? " needs you" : ""}</i>`).join("")}</button>`; }).join(""));
+    return;
+  }
+  const on = focusRoom();
+  setHtml(el("mchips"), MROOMS.map(([id, name]) => `<button data-room="${id}" class="${id === on ? "on" : ""}" style="--c:${roomColor(id)}">${name}${dots(id)}</button>`).join(""));
+  if (CAM.chip !== on) { CAM.chip = on; const c = el("mchips").querySelector(".on"); if (c) el("mchips").scrollTo({ left: c.offsetLeft - el("mchips").clientWidth / 2 + c.offsetWidth / 2, behavior: "smooth" }); }
+  let html = "";
+  if (CAM.mode === "follow") {
+    const x = bots[CAM.id]; if (!x) return goMap();
+    const a = x.a, where = MNAME[on] || "HALLWAY";
+    html = `<h2 style="color:${esc(a.color)}">${esc(a.name)}<span class="pill ${esc(a.state)}" style="color:#fff">${STATE_WORD[a.state] || esc(a.state)}</span></h2>
+      <p>${esc(a.tag)}</p><p class="dim">In: ${where} · ${esc(a.job)}</p><p class="dim">Last: ${esc(a.last_run || "—")} · Next: ${esc(a.next_run || "—")}</p>
+      ${a.details.length ? `<ul>${a.details.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}${botBtn(a) ? `<div class="go"><button data-open="${botBtn(a)[0]}">${botBtn(a)[1]}</button></div>` : ""}`;
+  } else if (on) {
+    const l = botsIn(on), q = MBTN[on];
+    html = `<h2 style="color:${roomColor(on)}">${on === "track" ? "SPEEDWAY" : ROOMS[on].title}</h2><p>${esc(mRoomText(on))}</p>
+      <div class="go">${q ? `<button data-open="${q[0]}">${on === "map" && needsYou(KART_ID) ? "❓ Answer MAP BOT" : q[1]}</button>` : ""}${l.map(x => `<button data-bot="${esc(x.id)}"><span class="dot" style="--d:${esc(x.a.color)}"></span>${esc(x.a.name)}</button>`).join("")}</div>`;
+  } else html = `<h2>HALLWAY</h2><p class="dim">Pick a room below or tap a robot.</p>`;
+  setHtml(el("mbody"), html);
+}
+
+function mLayout() {
+  const st = el("stage"); CAM.vw = st.clientWidth; CAM.vh = st.clientHeight; CAM.dpr = Math.min(3, devicePixelRatio || 1);
+  const land = innerWidth > innerHeight; root.classList.toggle("land", land);
+  const w = Math.round(CAM.vw * CAM.dpr), h = Math.round(CAM.vh * CAM.dpr);
+  if (view.width !== w || view.height !== h) { view.width = w; view.height = h; view.style.width = CAM.vw + "px"; view.style.height = CAM.vh + "px"; }
+  if (land) { CAM.padR = 290; CAM.padB = 0; }
+  else { const mapH = Math.round(CAM.vw / VW * VH); el("mwho").style.top = mapH + "px"; CAM.padR = 0; CAM.padB = CAM.mode === "map" ? CAM.vh - mapH : el("mdock").offsetHeight; }
+}
+const camFit = () => Math.min((CAM.vw - CAM.padR) / VW, (CAM.vh - (CAM.mode === "map" ? CAM.padB : 0)) / VH);
+const camOff = () => [(CAM.vw - CAM.padR) / 2 - (CAM.x + OX) * CAM.z, (CAM.vh - CAM.padB) / 2 - (CAM.y + OY) * CAM.z];
+function stepCam(dt) {
+  mLayout();
+  const aw = CAM.vw - CAM.padR, ah = CAM.vh - CAM.padB, snap = z => Math.max(1, Math.floor(z * CAM.dpr * 2) / 2) / CAM.dpr;
+  let x, y, z, q = 5;
+  if (CAM.mode === "map") { x = W / 2; y = (H + OY2 - OY) / 2; z = camFit(); }
+  else if (CAM.mode === "room") { const r = ROOMS[CAM.room]; x = r.x + r.w / 2; y = r.y + r.h / 2; z = snap(Math.min(4, aw / (r.w + 12), ah / (r.h + 16))); }
+  else if (CAM.mode === "follow" && bots[CAM.id]) { const b2 = bots[CAM.id]; x = b2.x; y = b2.y - 14; z = snap(kartDriving(b2) ? 2 : 3); q = 9; }
+  if (x !== undefined) {
+    if (!CAM.z) Object.assign(CAM, { x, y, z });
+    const k = 1 - Math.exp(-dt * q), kz = 1 - Math.exp(-dt * 5);
+    CAM.x += (x - CAM.x) * k; CAM.y += (y - CAM.y) * k; CAM.z *= Math.pow(z / CAM.z, kz);
+    if (Math.abs(CAM.z / z - 1) < .004) CAM.z = z;
+  } else if (CAM.mode === "free") {
+    const r = Object.entries(ROOMS).find(([, r]) => CAM.x >= r.x && CAM.x < r.x + r.w && CAM.y >= r.y && CAM.y < r.y + r.h); CAM.room = r ? r[0] : null;
+  }
+  S = CAM.z * CAM.dpr;
+}
+function mDraw(t) {
+  const [ox, oy] = camOff(), X = Math.round(ox * CAM.dpr), Y = Math.round(oy * CAM.dpr);
+  vctx.fillStyle = "#06080d"; vctx.fillRect(0, 0, view.width, view.height);
+  vctx.save(); vctx.translate(X, Y);
+  vctx.drawImage(world, 0, 0, VW * S, VH * S);
+  vctx.translate(OX * S, OY * S);
+  if (CAM.mode === "map") mMapText(vctx, t); else {
+    drawText(t); drawKartText(vctx);
+    if (CAM.mode === "room") {
+      const q = ROOMS[CAM.room], c = vctx; c.fillStyle = "rgba(5,7,11,.62)"; c.beginPath(); c.rect(-OX * S, -OY * S, VW * S, VH * S); c.rect((q.x - 3) * S, (q.y - 3) * S, (q.w + 6) * S, (q.h + 6) * S); c.fill("evenodd");
+    }
+  }
+  vctx.restore();
+  if (!TV.big && CAM.tv !== (CAM.tv = `${X},${Y},${S},${CAM.mode}`)) tvPlace();
+}
+function mMapText(c, t) {
+  const d = CAM.dpr; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `bold ${Math.round(8.5 * d)}px Consolas, monospace`;
+  for (const [id, rm] of Object.entries(ROOMS)) {
+    const u = id === "flood" ? usageOf("five") : id === "week" ? usageOf("week") : null;
+    const s = u ? `${MNAME[id]} ${u.left}%` : id === "idea" ? "IDEA" : id === "map" ? "MAP" : MNAME[id], w = c.measureText(s).width + 5 * d;
+    const x = (rm.x + rm.w / 2) * S, y = (id === "lounge" ? 140 : id === "core" ? 138 : id === "idea" ? rm.y + 8 : rm.y + 16) * S;
+    c.fillStyle = "rgba(5,7,11,.82)"; c.fillRect(x - w / 2, y - 6 * d, w, 12 * d); c.fillStyle = rm.color; c.fillText(s, x, y + .5 * d);
+  }
+  for (const bot of Object.values(bots)) if (bot.a) {
+    const need = bot.a.state === "needs_you", x = bot.x * S, y = (bot.y - 8) * S, r = 3.6 * d;
+    if (need) { c.strokeStyle = "#ff2448"; c.lineWidth = 1.5 * d; c.beginPath(); c.arc(x, y, r + (t * 6 % 5) * d, 0, 7); c.stroke(); }
+    c.fillStyle = "#05070b"; c.beginPath(); c.arc(x, y, r + 1.2 * d, 0, 7); c.fill(); c.fillStyle = bot.a.color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  }
+}
+const FING = new Map(); let gest = null;
+const camPoint = (px, py) => { const r = view.getBoundingClientRect(), [ox, oy] = camOff(); return [(px - r.left - ox) / CAM.z - OX, (py - r.top - oy) / CAM.z - OY]; };
+view.addEventListener("pointerdown", e => {
+  if (!MOB.matches) return;
+  if (e.isPrimary) FING.clear();
+  FING.set(e.pointerId, [e.clientX, e.clientY]); try { view.setPointerCapture(e.pointerId); } catch (err) {}
+  if (FING.size === 1) gest = { x: e.clientX, y: e.clientY, moved: false };
+});
+view.addEventListener("pointermove", e => {
+  if (!MOB.matches || !FING.has(e.pointerId)) return;
+  const old = [...FING.values()].map(p => [...p]); FING.set(e.pointerId, [e.clientX, e.clientY]);
+  const now = [...FING.values()], mid = l => [l.reduce((s, p) => s + p[0], 0) / l.length, l.reduce((s, p) => s + p[1], 0) / l.length];
+  if (!gest.moved && FING.size === 1 && Math.hypot(e.clientX - gest.x, e.clientY - gest.y) < 9) return;
+  gest.moved = true;
+  if (CAM.mode === "map" && FING.size === 1) return;
+  const [wx, wy] = camPoint(...mid(old));
+  if (CAM.mode !== "free") { const z = CAM.z; mSet("free"); CAM.z = z; mRender(); mLayout(); }
+  if (FING.size > 1) { const gap = l => Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]) || 1; CAM.z = Math.max(camFit() * .95, Math.min(6, CAM.z * gap(now) / gap(old))); }
+  const [nx, ny] = camPoint(...mid(now)); CAM.x = Math.max(0, Math.min(W, CAM.x + wx - nx)); CAM.y = Math.max(0, Math.min(H, CAM.y + wy - ny));
+});
+for (const n of ["pointerup", "pointercancel"]) view.addEventListener(n, e => {
+  if (!FING.delete(e.pointerId) || FING.size) return;
+  if (CAM.mode === "free" && CAM.z < camFit() * 1.15) return goMap();
+  if (n === "pointerup" && gest && !gest.moved) mTap(e);
+});
+function mTap(e) {
+  const [x, y] = camPoint(e.clientX, e.clientY), reach = Math.max(13, 20 / CAM.z);
+  const near = Object.values(bots).filter(b2 => b2.a).map(b2 => [Math.hypot(b2.x - x, b2.y - 8 - y), b2]).sort((p, q) => p[0] - q[0])[0];
+  const r = Object.entries(ROOMS).find(([, r]) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+  if (near && near[0] < reach && (CAM.mode !== "map" || !r)) return follow(near[1].id);
+  if (!r) return;
+  if (r[0] !== focusRoom()) return goRoom(r[0]);
+  const q = MBTN[r[0]]; if (q) mOpen(q[0]);
+}
+function mOpen(what) { what === "notes" ? mSheet("brain") : what === "tv" ? tvOpen(true) : what === "brief" ? openBrief(0) : what === "mail" ? openMail() : what === "mapq" || what === "map" && needsYou(KART_ID) ? openMapQ() : openNote(what === "map" ? "Content Roadmap.md" : what); }
+el("mprev").onclick = () => mStep(-1); el("mnext").onclick = () => mStep(1);
+el("mnav").onclick = e => { const n = e.target.closest("button"); if (n) n.dataset.s ? mSheet(n.dataset.s) : goMap(); };
+for (const id of ["mwho", "mchips", "mbody"]) el(id).addEventListener("click", e => {
+  const n = e.target.closest("button"); if (!n) return;
+  if (n.dataset.room) goRoom(n.dataset.room); else if (n.dataset.bot) follow(n.dataset.bot); else if (n.dataset.open) mOpen(n.dataset.open);
+});
+function mMode() {
+  root.classList.toggle("mob", MOB.matches);
+  if (MOB.matches) { CAM.z = 0; root.dataset.cam = CAM.mode; root.dataset.sheet = root.dataset.sheet || ""; mRender(); }
+  else { root.classList.remove("land"); resize(); }
+  tvSync(); requestAnimationFrame(tvPlace);
+}
+MOB.addEventListener("change", mMode);
+setInterval(() => { if (MOB.matches) { mRender(); tvSync(); } }, 400);
+const SND = { on: (localStorage.getItem("hq-snd") || (MOB.matches ? "on" : "off")) === "on", ctx: null, reveal: null, was: {}, last: {}, step: 0 };
+const REVEAL = "/reveal.mp3";
+function tone(c, out, t, f0, f1, len, vol, type = "square") {
+  const o = c.createOscillator(), v = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+  v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(vol, t + .006); v.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(v).connect(out); o.start(t); o.stop(t + len + .02);
+}
+function hiss(c, out, t, f0, f1, len, vol, q = 1) {
+  const n = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = n; f.type = "bandpass"; f.Q.value = q;
+  f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.0001, t + len);
+  s.connect(f).connect(v).connect(out); s.start(t);
+}
+const SFX = {
+  tap: (c, o, t) => tone(c, o, t, 900, 620, .06, .1),
+  vent: (c, o, t) => { hiss(c, o, t, 500, 2600, .16, .3); tone(c, o, t + .12, 190, 90, .16, .17, "triangle"); hiss(c, o, t + .12, 3200, 1500, .09, .18, 5); },
+  follow: (c, o, t) => { tone(c, o, t, 520, 540, .07, .1); tone(c, o, t + .08, 780, 800, .1, .1); },
+  step: (c, o, t) => { hiss(c, o, t, 420 + Math.random() * 160, 220, .07, .35, 2); tone(c, o, t, 130, 70, .06, .12, "triangle"); },
+  task: (c, o, t) => [659, 880, 1109, 1319].forEach((f, i) => { tone(c, o, t + i * .085, f, f, i === 3 ? .5 : .16, .16, "triangle"); tone(c, o, t + i * .085, f * 2, f * 2, .1, .03, "sine"); }),
+  alarm: (c, o, t) => { for (let i = 0; i < 3; i++) { tone(c, o, t + i * .42, 392, 385, .2, .13, "sawtooth"); tone(c, o, t + i * .42 + .2, 294, 288, .2, .13, "sawtooth"); } },
+};
+const sndOk = () => SND.on && SND.ctx && SND.ctx.state === "running" && STATUS && STATUS.live === "OFFLINE" && !document.hidden;
+function play(name, gap = 0) {
+  if (!sndOk() || performance.now() - (SND.last[name] || -1e9) < gap) return false;
+  SND.last[name] = performance.now(); SFX[name](SND.ctx, SND.out, SND.ctx.currentTime + .01); return true;
+}
+function playReveal() {
+  if (!sndOk() || !SND.reveal) return; localStorage.setItem("hq-reveal", Date.now());
+  const s = SND.ctx.createBufferSource(); s.buffer = SND.reveal; const v = SND.ctx.createGain(); v.gain.value = .6; s.connect(v).connect(SND.out); s.start(); SND.revealed = s;
+}
+async function sndWake(show) {
+  if (!SND.on) return;
+  try {
+    if (!SND.ctx) {
+      SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); SND.out = SND.ctx.createGain(); SND.out.gain.value = 1; SND.out.connect(SND.ctx.destination);
+      SND.reveal = await SND.ctx.decodeAudioData(await (await fetch(REVEAL)).arrayBuffer());
+      if (SND.ctx.state !== "running") await SND.ctx.resume();
+      if (show || Date.now() - (+localStorage.getItem("hq-reveal") || 0) > 30 * 60e3) playReveal();
+    } else if (SND.ctx.state !== "running") await SND.ctx.resume();
+  } catch (e) {}
+}
+function sndLabel() {
+  const quiet = SND.on && STATUS && STATUS.live !== "OFFLINE";
+  for (const b2 of document.querySelectorAll(".snd")) { b2.textContent = SND.on && !quiet ? "🔊" : "🔇"; b2.title = quiet ? "Quiet while you're live" : SND.on ? "Sounds on" : "Sounds off"; b2.setAttribute("aria-label", b2.title); }
+}
+for (const b2 of document.querySelectorAll(".snd")) b2.onclick = () => {
+  SND.on = !SND.on; localStorage.setItem("hq-snd", SND.on ? "on" : "off");
+  if (SND.on) { const first = !SND.ctx; sndWake(true); if (!first) play("follow"); } else if (SND.revealed) { try { SND.revealed.stop(); } catch (e) {} }
+  sndLabel();
+};
+addEventListener("pointerup", () => sndWake(false)); addEventListener("click", e => { const n = e.target.closest("button, [data-id], [data-rel]"); if (n && !n.classList.contains("snd") && performance.now() - (SND.last.vent || -1e9) > 60 && performance.now() - (SND.last.follow || -1e9) > 60) play("tap"); });
+function sndStatus() {
+  let done = false, need = false;
+  for (const a of STATUS.agents) { const w = SND.was[a.id]; if (w && w !== a.state) { done = done || a.state === "done"; need = need || a.state === "needs_you"; } SND.was[a.id] = a.state; }
+  if (need) play("alarm", 15000); else if (done) play("task", 8000);
+  sndLabel();
+}
+function sndSteps(dt) {
+  const b2 = MOB.matches && CAM.mode === "follow" && !root.dataset.sheet && bots[CAM.id];
+  if (!b2 || !b2.moving || kartDriving(b2)) { SND.step = .1; return; }
+  if ((SND.step -= dt) <= 0) { SND.step = .27; play("step"); }
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const t = now / 1000;
+  g.drawImage(bg, -OX, -OY);
+  drawCrowd(t);
+  drawDynamic(t, dt);
+  const list = Object.values(bots).filter(x => x.a);
+  list.forEach(bot => stepBot(bot, dt));
+  const things = list.map(bot => [bot.y, () => drawBot(bot, t)]);
+  for (const [x, y] of SEATS) things.push([y + .5, () => drawSeat(x, y)]);
+  things.push([READ_SEAT[1] + .5, () => drawReadDesk(t)]);
+  things.sort((p, q) => p[0] - q[0]).forEach(p => p[1]());
+  if (MOB.matches) stepCam(dt);
+  sndSteps(dt);
+  vctx.imageSmoothingEnabled = false;
+  if (MOB.matches) mDraw(t);
+  else {
+    vctx.drawImage(world, 0, 0, view.width, view.height);
+    vctx.save(); vctx.translate(OX * S, OY * S);
+    drawText(t); drawKartText(vctx);
+    vctx.restore();
+  }
+  drawMap();
+  requestAnimationFrame(frame);
+}
+
+drawBackground(); resize(); tvLabel(); if (MOB.matches) mMode(); else tvPlace(); poll(); setInterval(poll, 20000); pollBrain(); setInterval(pollBrain, 30000); pollBriefs(); setInterval(pollBriefs, 60000); pollMail(); setInterval(pollMail, 60000); chatStart();
+requestAnimationFrame(frame);
+</script>
+
+</body>
+</html>
