@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="hq-build" content="1797303631">
+<meta name="hq-build" content="1797319518">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-UUz6SuWzgw7e97mkz7d5quVsEVxwHYSK6oPKV2dIHyc='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-liSb2W4BQHauqtAfI/EGVTT9IuLnRS3+hSU2zjcqgiU='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Pro VisioNz HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -222,7 +222,7 @@
   .mob.land #mcard { flex: 1; } .mob.land #mbody { max-height: none; } .mob.land #mcard > button { width: 40px; }
 
   body:has(#reader[style*="flex"]) #off { display: none !important; }
-  #md :is([data-check],[data-clear],.own), #robs { display: none !important; } #md [data-pick] { pointer-events: none; }
+  #robs { display: none !important; }
   #hqcard { display: none; position: fixed; inset: 0; z-index: 99; align-items: center; justify-content: center; padding: 18px; background: #07090ee6; }
   #hqcard > div { width: min(420px, 100%); background: #121827; border: 2px solid #4fe3ff; padding: 20px; font-size: 16px; line-height: 1.5; }
   #hqcard h1 { margin: 0 0 8px; font-size: 22px; color: #4fe3ff; } #hqcard p { margin: 8px 0; } #hqwhy { color: #ffd24a; }
@@ -377,8 +377,6 @@ function drawBackground() {
   R(b, 532, 120, 40, 34, "#122a1e"); R(b, 534, 122, 36, 30, "#0f2219");
   for (let i = 0; i < 6; i++) R(b, 536 + i * 6, 124, 2, 26, "#143024");
   R(b, 542, 142, 20, 8, "#1d2b26"); R(b, 544, 140, 16, 3, "#2f4a3e"); R(b, 546, 138, 12, 2, "#5cff9d");
-  R(b, 566, 226, 2, 8, "#9aa6bd"); R(b, 563, 222, 8, 4, "#ffd24a"); R(b, 562, 226, 10, 1, "#7a5638");
-  for (let i = 0; i < 3; i++) R(b, 566 + i * 6, 208, 5, 8, ["#c94a3a", "#3a62c9", "#ffd24a"][i]);
   drawUsageRooms();
   drawLoungeRoom();
   drawMapRoom();
@@ -492,6 +490,7 @@ function stepBot(bot, dt) {
   if (bot.id === KART_ID) return stepKart(bot, dt);
   if (stepTrip(bot, dt)) return;
   if (bot.id === "bucket-bot") return stepBucket(bot, dt);
+  if (bot.id === RS_ID) { [bot.x, bot.y] = RS_SEAT; bot.moving = false; bot.face = 1; return; }
   const st = bot.a.state;
   let goal = null;
   if (bot.id === IDEA_ID) bot.reading = false;
@@ -604,6 +603,13 @@ OUTFITS["idea-lab"] = { T: "#eef2f8", A: "#dfe5ef", P: "#3a4a6b", layers: [
   { x: 3, y: 2, rows: ["kkkkkk", "k.kk.k", "kkkkkk"], pal: { k: "#2b3550" } },
   { x: 5, y: 6, rows: ["bb", "bb", "..", "bb"], pal: { b: "#8fb4ff" } },
   { item: true, x: 10, y: 5, rows: [".cc..", "pppp.", "pkkp.", "pppp.", "pkpp.", "pppp."], pal: { c: "#9aa6bd", p: "#ffe9a8", k: "#7a5638" } } ] };
+OUTFITS["research-bot"] = { T: "#2f7a4a", A: "#f2efe6", P: "#b59a6a", layers: [
+  { x: 2, y: -2, rows: ["...hhhh.", ".hhhhhhh", "hhh.hh.h"], pal: { h: "#4a2f1c" } },
+  { x: 7, y: -3, rows: ["h"], pal: { h: "#4a2f1c" } },
+  { x: 2, y: 2, rows: ["kkkkkkkk", "kwlttwlk", "kkk..kkk"], pal: { k: "#111522", w: "#ffffff", l: "#9fdcff", t: "#f2efe6" } },
+  { x: 4, y: 6, rows: ["b..b", "bkkb", "b..b"], pal: { b: "#ff3b5c", k: "#a01830" } },
+  { x: 8, y: 8, rows: ["rc", "ww"], pal: { r: "#ff3b5c", c: "#4aa8ff", w: "#f2efe6" } },
+  { x: 3, y: 10, rows: ["d....d"], pal: { d: "#24603a" } } ] };
 
 function drawBot(bot, t) {
   const a = bot.a, col = a.color, planning = a.id === KART_ID && bot.mode === "plan" && a.state === "working" && !bot.moving,
@@ -660,7 +666,7 @@ function drawBot(bot, t) {
   const bx = fx, by = y0 - 6;
   if (a.state === "needs_you") { R(g, bx - 3, by - 8, 7, 9, "#fff"); R(g, bx - 1, by - 7, 2, 4, "#ff2448"); R(g, bx - 1, by - 2, 2, 1, "#ff2448"); }
   else if (working && a.id === "idea-lab") drawBulb(bx, by - 1, Math.floor(t * 2) % 4 > 0);
-  else if (working) { for (let i = 0; i < 3; i++) if (Math.floor(t * 4) % 4 > i) R(g, bx - 4 + i * 3, by - 2, 2, 2, col); }
+  else if (working && a.id !== RS_ID) { for (let i = 0; i < 3; i++) if (Math.floor(t * 4) % 4 > i) R(g, bx - 4 + i * 3, by - 2, 2, 2, col); }
   else if (a.state === "sleeping") {
     const k = (t * .6 + bot.phase) % 1;
     g.fillStyle = hexA("#c9d1e0", 1 - k); const zx = bx + 4 + k * 4, zy = by - k * 8;
@@ -673,7 +679,7 @@ function roomBusy(room) { return STATUS && STATUS.agents.some(a => a.room === ro
 
 function drawDynamic(t, dt) {
   if (STATUS) for (const bot of Object.values(bots)) {
-    if (bot.id === "bucket-bot" || bot.id === KART_ID || bot.id === "idea-lab") continue;
+    if (bot.id === "bucket-bot" || bot.id === KART_ID || bot.id === "idea-lab" || bot.id === RS_ID) continue;
     const [sx, sy] = bot.station, st = bot.a.state, col = bot.a.color;
     let c = "#121826";
     if (st === "working") c = Math.random() < .15 ? "#ffffff" : col;
@@ -768,7 +774,7 @@ function drawText(t) {
   const tags = [];
   for (const bot of Object.values(bots)) {
     const a = bot.a; if (!a || !a.tag || kartDriving(bot)) continue;
-    tags.push({ bot, a, x: bot.x * S, y: (bot.y + (bot.id === KART_ID ? 13 : bot.zone === "idea" ? -46 : -30)) * S });
+    tags.push({ bot, a, x: bot.x * S, y: (bot.y + (bot.id === KART_ID ? 13 : bot.id === RS_ID ? 15 : bot.zone === "idea" ? -46 : -30)) * S });
   }
   tags.sort((p, q) => q.y - p.y);
   const tagFont = `bold ${fpx(3.1, 9)}px Consolas, monospace`;
@@ -809,6 +815,7 @@ const ROLE = {
   "bot-pink": "Pink hoodie", "bot-hoodie": "TikTok hoodie", "bot-robe": "Hooded robe",
   "render-bot": "Blacksmith", "edit-bot": "Headphones", "irl-coach": "Coach",
   "brain-bot": "Librarian", "content-roadmap-refresh": "Go-kart ranger", "bucket-bot": "Raincoat", "idea-lab": "Lab coat",
+  "research-bot": "Nerd - web research",
 };
 document.getElementById("crew").addEventListener("click", ev => {
   const d = ev.target.closest("[data-id]"); if (d && MOB.matches) follow(d.dataset.id); else if (d) { selected = d.dataset.id; renderPanel(); }
@@ -1022,7 +1029,7 @@ function nodePath(from, room) {
   return [from];
 }
 
-const STAY_HOME = new Set(["brain-bot", "daily-brief"]);
+const STAY_HOME = new Set(["brain-bot", "daily-brief", "research-bot"]);
 function wants(bot) {
   const st = bot.a.state;
   if (bot.id === IDEA_ID) return st === "working" ? "idea" : "brain";
@@ -1271,6 +1278,41 @@ function drawReadDesk(t) {
   R(g, x - 5, 181, 3, 1, "#ffe9a8"); R(g, x + 3, 181, 3, 1, "#ffe9a8"); R(g, x + 3, 183, 2, 1, "#ffe9a8");
   R(g, x - 8, 182, 2, 2, "#c9d1e0"); R(g, x + 7, 182, 2, 2, "#c9d1e0");
   const k = (t % 3.2) / .6; if (k < 1) { const a = Math.PI * k, px = Math.cos(a) * 6, h = Math.sin(a) * 4; for (let i = 0; i <= 6; i++) R(g, x + px * i / 6, 178 - h * i / 6, 1, 1, "#ffffff"); }
+}
+const RS_ID = "research-bot", RS_SEAT = [565, 216];
+const RS_WORDS = [[5, 1, 3, 2, 4], [3, 4, 2, 5], [4, 2, 6, 1, 3]];
+function drawResearchDesk(t) {
+  const bot = bots[RS_ID]; if (!bot || !bot.a) return;
+  const st = bot.a.state, on = st === "working", x = RS_SEAT[0], y = RS_SEAT[1];
+  const sx = x + 8, sy = y - 15;
+  if (on) { g.save(); g.globalAlpha = .13 + .05 * Math.sin(t * 9); g.fillStyle = "#9fdcff"; g.beginPath(); g.arc(sx + 3, sy + 5, 13, 0, Math.PI * 2); g.fill(); g.restore(); }
+  R(g, x - 10, y + 6, 31, 2, "rgba(0,0,0,.4)");
+  R(g, x - 10, y - 5, 31, 3, "#8a6238"); R(g, x - 10, y - 5, 31, 1, "#b08050"); R(g, x - 9, y - 2, 29, 8, "#5a3e28");
+  R(g, x - 7, y, 9, 4, "#4a321d"); R(g, x - 3, y + 1, 2, 1, "#ffd24a"); R(g, x + 9, y, 9, 4, "#4a321d"); R(g, x + 13, y + 1, 2, 1, "#ffd24a");
+  R(g, sx + 4, sy + 9, 3, 2, "#2c3340"); R(g, sx + 2, sy + 10, 7, 1, "#2c3340");
+  R(g, sx - 1, sy - 1, 13, 10, "#1a1f2b"); R(g, sx - 1, sy - 1, 13, 1, "#3a4358");
+  const scr = (dx, dy, w, h, c) => R(g, sx + dx, sy + dy, w, h, c);
+  if (st === "sleeping") scr(0, 0, 11, 8, "#05070b");
+  else if (on) {
+    scr(0, 0, 11, 8, "#0e2236");
+    const cyc = t % 4, w = RS_WORDS[Math.floor(t / 4) % 3];
+    scr(0, 0, 11, 2, "#e8f4ff"); scr(9, 0, 2, 2, "#4aa8ff");
+    let n = cyc < 1.4 ? Math.floor(cyc / 1.4 * 9) : 9, px = 1;
+    for (const k of w) { if (px > 8) break; const len = Math.min(k, 9 - px, n); if (len > 0) scr(px, 1, len, 1, "#2c3340"); n -= k + 1; px += k + 1; }
+    if (cyc < 1.4 && Math.floor(t * 4) % 2) scr(Math.min(8, 1 + Math.floor(cyc / 1.4 * 9)), 0, 1, 2, "#111522");
+    if (cyc >= 1.4 && cyc < 1.9) scr(0, 3, Math.round((cyc - 1.4) / .5 * 11), 1, "#5cff9d");
+    if (cyc >= 1.9) for (let i = 0; i < 4; i++) {
+      const ry = 3 + ((i * 2 - Math.floor((cyc - 1.9) * 5)) % 8 + 8) % 8; if (ry > 7) continue;
+      scr(0, ry, 3 + (i * 3) % 4, 1, "#59c3ff"); scr(5, ry, 2 + (i * 5) % 5, 1, "#9aa6bd");
+    }
+  } else if (st === "done") { scr(0, 0, 11, 8, "#0d1f17"); scr(3, 4, 1, 1, "#5cff9d"); scr(4, 5, 1, 1, "#5cff9d"); scr(5, 4, 1, 1, "#5cff9d"); scr(6, 3, 1, 1, "#5cff9d"); scr(7, 2, 1, 1, "#5cff9d"); }
+  else { scr(0, 0, 11, 8, "#0a1220"); const k = Math.floor(t * 1.5) % 22; scr(k < 11 ? k : 21 - k, 2 + Math.floor(t / 3) % 4, 1, 1, "#3a62c9"); }
+  R(g, x - 6, y - 6, 12, 2, "#2c3340");
+  for (let i = 0; i < 5; i++) R(g, x - 5 + i * 2, y - 6, 1, 1, on && Math.floor(t * 12 + i * 7) % 5 === 0 ? "#9fdcff" : "#56627a");
+  const tap = on ? Math.floor(t * 10) % 2 : 0;
+  R(g, x - 5, y - 7 - (on && tap ? 1 : 0), 2, 2, "#f2efe6"); R(g, x + 3, y - 7 - (on && !tap ? 1 : 0), 2, 2, "#f2efe6");
+  R(g, x - 9, y - 9, 3, 4, "#e8e8f0"); R(g, x - 6, y - 8, 1, 2, "#e8e8f0"); R(g, x - 9, y - 9, 3, 1, "#6b4a2b");
+  if (on) for (let i = 0; i < 2; i++) { const k = (t * .8 + i / 2) % 1; g.fillStyle = hexA("#ffffff", .5 * (1 - k)); g.fillRect(x - 8 + Math.round(Math.sin(t * 3 + i * 2)), y - 10 - k * 6, 1, 1); }
 }
 const NOTES = [[235,243,"#ffd24a"],[241,243,"#ff8fb1"],[247,243,"#7dffb0"],[235,249,"#8fb4ff"],[241,249,"#ffb35c"],[247,249,"#c08cff"]];
 function drawIdeaRoom() {
@@ -1652,7 +1694,7 @@ async function openMapQ() {
   let q = null; try { const r = await fetch("/mapq.json", { cache: "no-store" }); if (r.ok) q = await r.json(); } catch (e) {}
   const a = needsYou(KART_ID);
   openBox("ask", "MAP BOT asks", q ? q.week : "", !q ? OLD_SERVER : `<h1>Which long video goes up this week?</h1>
-    <p class="dim">${esc(q.week)}. ${q.picked ? `Your pick right now: <strong>${esc(q.picked)}</strong>. You can change it in HQ on your PC.` : "Picking from here isn't ready yet. For now, pick in HQ on your PC."}</p>
+    <p class="dim">${esc(q.week)}. ${q.picked ? `Your pick right now: <strong>${esc(q.picked)}</strong>. Tap another one to change it.` : "Tap one. It goes in your Content Roadmap and Log, and MAP BOT drives off."}</p>
     <div class="opts">${q.options.map(o => `<button data-pick="${esc(o.title)}" class="${q.picked && o.plan ? "on" : ""}"><b>${esc(o.title)}</b>${o.plan ? `<i class="plan">${q.picked ? "YOUR PICK" : "MAP BOT'S PLAN"}</i>` : ""}<i class="${o.ready ? "" : "step"}">${o.ready ? "READY" : "NEEDS A STEP FIRST"}</i>${esc(o.note)}</button>`).join("")}</div>
     <form class="own"><input id="ownpick" maxlength="80" placeholder="Something else? Type it here" aria-label="Another video"><button>Save</button></form>
     <p id="qerr" class="warn" hidden>That didn't save. Try again.</p>
@@ -2025,6 +2067,7 @@ function frame(now) {
   const things = list.map(bot => [bot.y, () => drawBot(bot, t)]);
   for (const [x, y] of SEATS) things.push([y + .5, () => drawSeat(x, y)]);
   things.push([READ_SEAT[1] + .5, () => drawReadDesk(t)]);
+  things.push([RS_SEAT[1] + .5, () => drawResearchDesk(t)]);
   things.sort((p, q) => p[0] - q[0]).forEach(p => p[1]());
   if (MOB.matches) stepCam(dt);
   sndSteps(dt);

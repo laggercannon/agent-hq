@@ -7,6 +7,12 @@
   window.HQ_ONLINE = true;
   const head = () => ({ Authorization: "Bearer " + key, Accept: "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28" });
   const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { "Content-Type": "application/json" } });
+  const b64 = s => btoa(unescape(encodeURIComponent(s)));
+  // Taps (check-offs, MAP BOT's pick, clearing an alert) are saved as small files in the private folder. The PC copies them
+  // into HQ within a minute, or when it's turned on. Until then this page shows them as if they were done already.
+  const TAPS = ["/brief-check", "/map-pick", "/alert-done"];
+  let pend = []; try { pend = JSON.parse(localStorage.getItem("hq-taps") || "[]"); } catch (e) {}
+  const keep = () => localStorage.setItem("hq-taps", JSON.stringify(pend));
   const file = (path, branch) => real(API + path + "?ref=" + branch, { cache: "no-cache", headers: head(), signal: AbortSignal.timeout(15000) });
 
   function load() {                         // everything HQ shows is one file; ask for it at most every 25 s
@@ -15,28 +21,68 @@
       const r = await file("hq.json", "data");
       if (r.status === 401 || r.status === 403 || r.status === 404) { ask(r.status === 403 ? "GitHub said no. Check that the key is for agent-hq-data, or try again in a few minutes." : "That key didn't open your HQ. It may be old, or made for a different folder."); throw 0; }
       if (!r.ok) throw 0;
-      news = await r.json(); got = Date.now(); window.HQ_SPONSORS = news.sponsors; return news;
+      news = await r.json(); got = Date.now(); window.HQ_SPONSORS = news.sponsors;
+      const gone = new Set(news.applied || []), old = Date.now() - 7 * 864e5; pend = pend.filter(p => !gone.has(p.id) && p.at > old); keep();
+      return news;
     })().finally(() => { busy = null; });
   }
   async function newest() {                 // a newer page was uploaded? then the open one reloads itself
     if (Date.now() - buildAt > 300000) { buildAt = Date.now(); try { build = (await (await real("build.txt", { cache: "no-store" })).text()).trim(); } catch (e) {} }
     return /^\d+$/.test(build) ? build : "";
   }
+  async function tap(path, body) {
+    let data = {}; try { data = JSON.parse(body || "{}"); } catch (e) {}
+    const t = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), at: Date.now(), path, data };
+    const r = await real(API + "taps/" + t.at + "-" + t.id + ".json", { method: "PUT", headers: { ...head(), Accept: "application/vnd.github+json" },
+      body: JSON.stringify({ message: "Tap", branch: "main", content: b64(JSON.stringify(t)) }), signal: AbortSignal.timeout(20000) });
+    if (!r.ok) return json({ ok: false }, r.status === 403 || r.status === 404 ? 403 : 500);
+    pend.push(t); keep(); return json({ ok: true });
+  }
+  function briefFix(b) {
+    b = structuredClone(b);
+    for (const p of pend) if (p.path === "/brief-check" && p.data.d === b.day) {
+      if (p.data.key === "posting") b.posting_done = !!p.data.done;
+      else { const n = (b.needs || []).find(n => n.key === p.data.key); if (n) n.done = !!p.data.done; }
+    }
+    return b;
+  }
+  const lastPick = () => [...pend].reverse().find(p => p.path === "/map-pick");
+  function statusFix(s, d) {
+    const bot = id => s.agents.find(a => a.id === id && a.state === "needs_you");
+    const top = d.briefs[0] && d.brief[d.briefs[0].day], br = bot("daily-brief");
+    if (br && top && /LEFT TO CHECK/.test(br.tag)) {
+      const left = briefFix(top).needs.filter(n => !n.done).length;
+      if (left) br.tag = `${left} THING${left > 1 ? "S" : ""} LEFT TO CHECK`; else { br.state = "idle"; br.tag = "ALL CHECKED OFF"; }
+    }
+    const pick = lastPick(), kart = bot("content-roadmap-refresh");
+    if (pick && kart) { kart.state = "done"; kart.tag = "THIS WEEK: " + String(pick.data.pick).toUpperCase(); }
+    for (const p of pend) if (p.path === "/alert-done") { const a = bot(p.data.id); if (a) { a.state = "done"; a.tag = "PRO TOOK CARE OF IT"; } }
+    return s;
+  }
+  function mapFix(q) {
+    const p = lastPick(); if (!p) return q;
+    q = structuredClone(q); const pick = String(p.data.pick);
+    q.picked = pick; q.options.forEach(o => { o.plan = o.title === pick; });
+    if (!q.options.some(o => o.plan)) q.options.unshift({ title: pick, note: "", ready: true, plan: true });
+    q.options.sort((a, b) => b.plan - a.plan); return q;
+  }
   const when = s => { const d = new Date(s * 1000), t = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", " + t; };
 
   window.fetch = async (url, opt = {}) => {
     const u = String(url); if (u[0] !== "/") return real(url, opt);
     if (!key) { ask(""); throw new Error("no key yet"); }
-    if (opt.method === "POST") return json({ ok: false }, 404);          // buttons that save things come in step 2
     const d = await load(), path = u.split("?")[0], q = new URLSearchParams(u.split("?")[1]);
+    if (opt.method === "POST") return TAPS.includes(path) ? tap(path, opt.body) : json({ ok: false }, 404);
     if (path === "/status.json") {
-      const s = structuredClone(d.status); s.build = await newest();
-      if (Date.now() / 1000 - d.saved > OFF_AFTER) { s.pc_off = when(d.saved); s.live = "UNKNOWN"; }
+      const s = statusFix(structuredClone(d.status), d); s.build = await newest();
+      if (Date.now() / 1000 - d.saved > OFF_AFTER) {
+        const n = pend.length; s.pc_off = when(d.saved) + (n ? `. ${n} tap${n > 1 ? "s" : ""} saved, your PC adds ${n > 1 ? "them" : "it"} when it's on` : ""); s.live = "UNKNOWN";
+      }
       bell(); return json(s);
     }
     if (path === "/briefs.json") return json({ briefs: d.briefs });
-    if (path === "/brief") return d.brief[q.get("d")] ? json(d.brief[q.get("d")]) : json({}, 404);
-    if (path === "/mapq.json") return d.mapq ? json(d.mapq) : json({}, 404);
+    if (path === "/brief") return d.brief[q.get("d")] ? json(briefFix(d.brief[q.get("d")])) : json({}, 404);
+    if (path === "/mapq.json") return d.mapq ? json(mapFix(d.mapq)) : json({}, 404);
     if (path === "/mailbox.json") return json(d.mailbox);
     if (path === "/note") return json(q.get("p") === "Content Roadmap.md" && d.roadmap ? { rel: "Content Roadmap.md", name: "Content Roadmap", text: d.roadmap } : { rel: "", name: "On your PC", text: "This note stays on your PC. Only the Content Roadmap is online." });
     if (path === "/brain.json") return json({ notes: d.roadmap ? [{ name: "Content Roadmap", rel: "Content Roadmap.md", folder: "", links: [], changed: "", size: d.roadmap.length }] : [], log: [] });
