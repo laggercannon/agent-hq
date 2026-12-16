@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="hq-build" content="1797383407">
+<meta name="hq-build" content="1797394462">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-oCtLt7pOO74gqQxXug0JJnNRjRMa26ogGXY2iMBPjOk='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Q4LbpJhkd0kGaAMfDuAusNdrtc+MPEpr9Pb/c/VPpys='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Pro VisioNz HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -154,6 +154,8 @@
   #reader .own input { flex: 1; min-width: 180px; min-height: 40px; background: #0c0f16; color: #fff; border: 1px solid #4a3a2a; padding: 0 12px; font: 16px "Segoe UI", system-ui, sans-serif; }
   #reader .dim { color: #a9b2c4; } #reader .warn { background: #2e2410; border-left: 3px solid #ffd24a; padding: 8px 12px; color: #ffe6a3; } #reader .warn.danger { background: #3a0d18; border-color: #ff2448; color: #ffc2cd; }
   #md details { background: #14111b; border: 1px solid #3a2a3c; margin: 8px 0; } #md summary { padding: 11px 14px; cursor: pointer; } #md summary:hover { background: #1e1827; } #md summary b { color: #fff; font-size: 16px; } #md summary span { display: block; color: #a9b2c4; font-size: 13px; }
+  #md .mrow { display: flex; gap: 8px; align-items: flex-start; } #md .mrow > details { flex: 1; min-width: 0; } #md .mrow > button { flex: none; margin-top: 8px; min-height: 44px; min-width: 84px; }
+  #md .mrow.on > details { border-left: 4px solid #5cff9d; opacity: .75; } #md .mrow.on summary b { color: #cfe3da; }
   #md details > div { padding: 2px 14px 14px; } #md .msg { background: #0d1018; border-left: 3px solid #ff6ad5; padding: 8px 12px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; } #md .msg.me { border-color: #4fe3ff; background: #0d1820; } #md .msg.rep { border-color: #5cff9d; background: #0e1a14; }
   #md .msg small { display: block; color: #a9b2c4; font: bold 12px Consolas, monospace; margin-bottom: 4px; }
   #sel .rd { margin-top: 10px; width: 100%; padding: 8px; background: #12222c; color: #4fe3ff; border: 1px solid #4fe3ff; font: bold 13px Consolas, monospace; cursor: pointer; }
@@ -1761,20 +1763,21 @@ const ON_PC = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 const SEND_BTN = txt => ON_PC ? `<button data-sponsors="1">${txt}</button>` : `<a class="hqb" href="${SPONSORS}" target="_blank" rel="noopener noreferrer">${txt} ↗</a>`;
 async function pollMail() { try { const r = await fetch("/mailbox.json", { cache: "no-store" }); if (r.ok) { MAIL = await r.json(); MAIL.ok = true; } } catch (e) {} }
 const mailDay = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-const mailWaiting = () => MAIL.mails.filter(m => m.status === "waiting" && !m.marked).length;
+const mailWaiting = () => MAIL.mails.filter(m => m.status === "waiting" && !m.marked && !m.done).length;
 async function openMail() {
   await pollMail();
-  const row = m => `<details data-mail="${esc(m.id)}"><summary><b>${esc(m.brand)}</b><span>${esc(m.from)} · ${mailDay(m.last)} · ${esc(m.tag)}</span><span>${esc(m.summary)}</span></summary><div>
+  const row = m => `<div class="mrow ${m.done ? "on" : ""}"><details data-mail="${esc(m.id)}"><summary><b>${esc(m.brand)}</b><span>${esc(m.from)} · ${mailDay(m.last)} · ${esc(m.tag)}</span><span>${esc(m.summary)}</span></summary><div>
     ${m.marked ? `<p class="warn">You marked this one as sent, but MAIL BOT can't find your answer in Gmail. Check that it really went out.</p>` : ""}
     ${m.risk.level !== "none" ? `<p class="warn ${m.risk.level === "danger" ? "danger" : ""}"><strong>Careful:</strong> ${esc(m.risk.why)}</p>` : ""}
     ${m.msgs.map(x => `<div class="msg ${x.me ? "me" : ""}"><small>${x.me ? "YOU" : esc(x.n)} · ${mailDay(x.t)}</small>${esc(x.b)}</div>`).join("")}
     ${m.reply ? `<div class="msg rep"><small>SUGGESTED ANSWER (not sent)</small><span class="rtxt">${esc(m.reply)}</span></div>${m.fill.length ? `<p class="dim">Fill in first: ${esc(m.fill.join("; "))}</p>` : ""}` : ""}
-    <div class="acts">${m.reply ? SEND_BTN("✉ Go send this reply") : ""}${m.reply ? `<button data-copy="1">Copy the answer</button>` : ""}${/^https:\/\/mail\.google\.com\//.test(m.gmail) ? `<a class="hqb" href="${esc(m.gmail)}" target="_blank" rel="noopener noreferrer">Open it in Gmail ↗</a>` : ""}</div></div></details>`;
-  const wait = MAIL.mails.filter(m => m.status === "waiting"), fresh = MAIL.mails.filter(m => m.status !== "waiting");
+    <div class="acts">${m.reply ? SEND_BTN("✉ Go send this reply") : ""}${m.reply ? `<button data-copy="1">Copy the answer</button>` : ""}${/^https:\/\/mail\.google\.com\//.test(m.gmail) ? `<a class="hqb" href="${esc(m.gmail)}" target="_blank" rel="noopener noreferrer">Open it in Gmail ↗</a>` : ""}</div></div></details><button data-mcheck="${esc(m.id)}" data-to="${m.done ? "" : "1"}">${m.done ? "↩ Undo" : "✓ Read"}</button></div>`;
+  const wait = MAIL.mails.filter(m => m.status === "waiting" && !m.done), fresh = MAIL.mails.filter(m => m.status !== "waiting" && !m.done), seen = MAIL.mails.filter(m => m.done);
   openBox("mail", "Mailbox", MAIL.updated ? "from " + MAIL.updated : "", !MAIL.ok ? OLD_SERVER : `<h1>${wait.length ? `${wait.length} ${wait.length === 1 ? "person is" : "people are"} waiting on you` : "Nobody is waiting on you"}</h1>
     ${MAIL.old ? `<p class="warn">MAIL BOT has checked your Gmail since this list was saved, so it can be out of date. Your Sponsors page always has the newest.</p>` : ""}
     <p class="dim">Tap one to read it. HQ never sends anything: <strong>Go send this reply</strong> opens your Sponsors page: tap the same brand there, then Send reply.</p>
-    ${wait.map(row).join("")}${fresh.length ? `<h2>You never answered these</h2>${fresh.map(row).join("")}` : ""}
+    ${MAIL.mails.length && !wait.length && !fresh.length ? `<p class="allok">✓ All checked off. MAIL BOT alerts again when a new email comes in.</p>` : ""}
+    ${wait.map(row).join("")}${fresh.length ? `<h2>You never answered these</h2>${fresh.map(row).join("")}` : ""}${seen.length ? `<h2>Already read</h2>${seen.map(row).join("")}` : ""}
     <div class="acts">${SEND_BTN("Open my Sponsors page")}${needsYou(MAIL_ID) ? `<button data-clear="${MAIL_ID}">✓ I'm done, clear the alert</button>` : ""}</div>`);
 }
 function copyText(s) {
@@ -1782,11 +1785,18 @@ function copyText(s) {
 }
 document.getElementById("md").addEventListener("click", async e => {
   const n = e.target.closest("button"); if (!n) return; const d = n.dataset;
-  if (d.check) checkBrief(n); else if (d.pick) savePick(d.pick); else if (d.open) mOpen(d.open); else if (d.close) closeReader();
+  if (d.check) checkBrief(n); else if (d.mcheck) checkMail(n); else if (d.pick) savePick(d.pick); else if (d.open) mOpen(d.open); else if (d.close) closeReader();
   else if (d.copy) n.textContent = copyText(n.closest("details").querySelector(".rtxt").textContent) ? "Copied ✓" : "Couldn't copy";
   else if (d.sponsors) { const was = n.textContent; n.disabled = true; n.textContent = await hqPost("/open-sponsors", {}) ? "Opening…" : "That didn't work. Try again"; setTimeout(() => { n.disabled = false; n.textContent = was; }, 4000); }
   else if (d.clear) { n.disabled = true; if (await hqPost("/alert-done", { id: d.clear })) { closeReader(); poll(); } else { n.disabled = false; n.textContent = "That didn't work. Try again"; } }
 });
+async function checkMail(n) {
+  const { mcheck, to } = n.dataset, was = n.textContent; n.disabled = true;
+  if (!await hqPost("/mail-check", { mail: mcheck, done: !!to })) { n.disabled = false; n.textContent = "Try again"; setTimeout(() => { n.textContent = was; }, 2500); return; }
+  const md = document.getElementById("md"), top = md.scrollTop, open = [...md.querySelectorAll("details[open]")].map(x => x.dataset.mail);
+  await openMail(); for (const x of md.querySelectorAll("details")) x.open = open.includes(x.dataset.mail); md.scrollTop = top;
+  poll();
+}
 document.getElementById("md").addEventListener("submit", e => { e.preventDefault(); savePick(document.getElementById("ownpick").value); });
 function drawMailbox(t) {
   if (!mailWaiting()) return;
