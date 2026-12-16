@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="hq-build" content="1797319610">
+<meta name="hq-build" content="1797383407">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bjtJA2LqqRD9RUxP0ljV83yehBL+3MSPW54znM15+Pc='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-oCtLt7pOO74gqQxXug0JJnNRjRMa26ogGXY2iMBPjOk='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Pro VisioNz HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -490,6 +490,7 @@ function stepBot(bot, dt) {
   if (bot.id === KART_ID) return stepKart(bot, dt);
   if (stepTrip(bot, dt)) return;
   if (bot.id === "bucket-bot") return stepBucket(bot, dt);
+  if (bot.id === DIVER_ID) return stepDiver(bot, dt);
   if (bot.id === RS_ID) { [bot.x, bot.y] = RS_SEAT; bot.moving = false; bot.face = 1; return; }
   const st = bot.a.state;
   let goal = null;
@@ -603,6 +604,12 @@ OUTFITS["idea-lab"] = { T: "#eef2f8", A: "#dfe5ef", P: "#3a4a6b", layers: [
   { x: 3, y: 2, rows: ["kkkkkk", "k.kk.k", "kkkkkk"], pal: { k: "#2b3550" } },
   { x: 5, y: 6, rows: ["bb", "bb", "..", "bb"], pal: { b: "#8fb4ff" } },
   { item: true, x: 10, y: 5, rows: [".cc..", "pppp.", "pkkp.", "pppp.", "pkpp.", "pppp."], pal: { c: "#9aa6bd", p: "#ffe9a8", k: "#7a5638" } } ] };
+OUTFITS["diver-bot"] = { T: "#1a1e2e", A: "#1a1e2e", P: "#1a1e2e", layers: [
+  { x: 2, y: 1, rows: ["yyyyyyyy", "ygwggggy", "yggggggy"], pal: { y: "#ffcf33", g: "#bff4ff", w: "#ffffff" } },
+  { x: 10, y: -4, rows: ["o.", "o.", "o.", "o.", "oo"], pal: { o: "#ff7a1f" } },
+  { x: 0, y: 6, rows: ["tt", "tt", "tt", "tt", "tt"], pal: { t: "#ff3b5c" } },
+  { x: 3, y: 9, rows: ["ssssss"], pal: { s: "#3fd0c9" } },
+  { x: 1, y: 14, rows: ["ffff..ffff"], pal: { f: "#ffcf33" } } ] };
 OUTFITS["research-bot"] = { T: "#2f7a4a", A: "#f2efe6", P: "#b59a6a", layers: [
   { x: 2, y: -2, rows: ["...hhhh.", ".hhhhhhh", "hhh.hh.h"], pal: { h: "#4a2f1c" } },
   { x: 7, y: -3, rows: ["h"], pal: { h: "#4a2f1c" } },
@@ -679,7 +686,7 @@ function roomBusy(room) { return STATUS && STATUS.agents.some(a => a.room === ro
 
 function drawDynamic(t, dt) {
   if (STATUS) for (const bot of Object.values(bots)) {
-    if (bot.id === "bucket-bot" || bot.id === KART_ID || bot.id === "idea-lab" || bot.id === RS_ID) continue;
+    if (bot.id === "bucket-bot" || bot.id === KART_ID || bot.id === "idea-lab" || bot.id === RS_ID || bot.id === DIVER_ID) continue;
     const [sx, sy] = bot.station, st = bot.a.state, col = bot.a.color;
     let c = "#121826";
     if (st === "working") c = Math.random() < .15 ? "#ffffff" : col;
@@ -815,7 +822,7 @@ const ROLE = {
   "bot-pink": "Pink hoodie", "bot-hoodie": "TikTok hoodie", "bot-robe": "Hooded robe",
   "render-bot": "Blacksmith", "edit-bot": "Headphones", "irl-coach": "Coach",
   "brain-bot": "Librarian", "content-roadmap-refresh": "Go-kart ranger", "bucket-bot": "Raincoat", "idea-lab": "Lab coat",
-  "research-bot": "Nerd - web research",
+  "research-bot": "Nerd - web research", "diver-bot": "Scuba diver - weekly usage",
 };
 document.getElementById("crew").addEventListener("click", ev => {
   const d = ev.target.closest("[data-id]"); if (d && MOB.matches) follow(d.dataset.id); else if (d) { selected = d.dataset.id; renderPanel(); }
@@ -863,7 +870,7 @@ function pick(ev) {
   if (!best && Math.hypot(lx - 256, ly - 112) < 22) best = "core";
   if (!best && lx > 518 && lx < 586 && ly > 22 && ly < 156) best = "brainroom";
   if (!best && lx > 614 && lx < 786 && ly > 120 && ly < 160) best = "tv";
-  if (!best && ly > 288 && ly < 392 && lx > 16 && lx < 592) best = "bucket-bot";
+  if (!best && ly > 288 && ly < 392 && lx > 16 && lx < 592) best = lx > 408 ? DIVER_ID : "bucket-bot";
   return best;
 }
 view.addEventListener("click", ev => {
@@ -953,11 +960,53 @@ function drawWater(k, t, dt) {
 
 function drawUsage(t, dt) {
   if (!STATUS || !STATUS.usage) return;
+  drawPlug(t);
   drawWater("five", t, dt); drawWater("week", t, dt);
+  drawDays(secsLeft(usageOf("week"))); diverBubbles(t);
   drawHours(secsLeft(usageOf("five")));
   const bot = bots["bucket-bot"];
   if (bot && bot.job === "fill") for (let y = 366; y < 372; y += 2) R(g, 301 + Math.random() * 2, y, 2, 2, "#9fd8ff");
   if (bot && bot.job === "dump" && Math.random() < .8) spark(DRAIN[0] - 2 + Math.random() * 6, DRAIN[1] - 4, "#9fd8ff", (Math.random() - .5) * 14, -4, .4);
+}
+const DIVER_ID = "diver-bot", PLUG = [556, 384], CASTLE_TOP = [453, 362];
+function weekSurface() { const T = TANKS.week; return T.y + T.h - T.lvl * (T.h - 4); }
+function stepDiver(bot, dt) {
+  const u = usageOf("week"), sec = secsLeft(u), T = TANKS.week, floor = T.y + T.h;
+  if (bot.x < T.x || bot.x > T.x + T.w) { [bot.x, bot.y] = CASTLE_TOP; bot.job = null; }
+  if (!u || !sec) { bot.job = "rest"; bot.tx = CASTLE_TOP[0]; bot.ty = CASTLE_TOP[1]; }
+  else {
+    if (!bot.job || bot.job === "rest") bot.job = "toPlug";
+    if (bot.job === "toPlug") { bot.tx = PLUG[0] - 7; bot.ty = floor; }
+    if (bot.job === "up" && bot.tx == null) { bot.tx = T.x + 24 + Math.random() * (T.w - 48); bot.ty = Math.min(floor, Math.max(T.y + 16, weekSurface() + 12)); }
+  }
+  const speed = !sec ? 14 : sec < 3600 ? 44 : 10 + 26 * (1 - Math.min(1, sec / 604800));
+  const dx = bot.tx - bot.x, dy = bot.ty - bot.y, d = Math.hypot(dx, dy);
+  bot.moving = d > .6;
+  if (bot.moving) { bot.x += dx / d * Math.min(d, speed * dt); bot.y += dy / d * Math.min(d, speed * dt); if (Math.abs(dx) > .3) bot.face = dx < 0 ? -1 : 1; return; }
+  if (bot.job === "toPlug") { bot.job = "pull"; bot.hold = 2.2; bot.face = 1; }
+  else if (bot.job === "pull" && (bot.hold -= dt) <= 0) { bot.job = "up"; bot.tx = null; }
+  else if (bot.job === "up") { bot.job = "air"; bot.hold = 1; }
+  else if (bot.job === "air" && (bot.hold -= dt) <= 0) bot.job = "toPlug";
+}
+function drawPlug(t) {
+  const bot = bots[DIVER_ID], [px, py] = PLUG, pull = bot && bot.job === "pull", up = pull && Math.floor(t * 5) % 2;
+  R(g, px - 5, py - 2, 10, 2, "#05070b");
+  R(g, px - 4, py - 4 - up, 8, 3, "#3a3f4a"); R(g, px - 1, py - 6 - up, 2, 2, "#9aa6bd");
+  if (pull) { const hx = bot.x + 5, hy = bot.y - 8; for (let i = 1; i < 6; i++) R(g, px + (hx - px) * i / 6, py - 6 - up + (hy - py + 6) * i / 6, 1, 1, "#c9d1e0"); }
+  else for (let i = 0; i < 5; i++) R(g, px + 2 + i * 2, py - 1, 1, 1, "#7d8aa3");
+}
+function drawDays(sec) {
+  for (let i = 0; i < 7; i++) {
+    const on = Math.max(0, Math.min(1, sec / 86400 - i));
+    R(g, 422 + i * 7, 294, 5, 3, on >= 1 ? "#3fd0c9" : on > 0 ? "#1f6e6a" : "#16202e");
+  }
+}
+function diverBubbles(t) {
+  const bot = bots[DIVER_ID]; if (!bot || bot.zone !== "week") return;
+  const under = bot.y - 12 > weekSurface() + 2;
+  if (under && Math.random() < .05) spark(bot.x + (bot.face === -1 ? -5 : 5), bot.y - 15, "#e6f6ff", (Math.random() - .5) * 3, -10, 1.4);
+  if (bot.job === "pull" && Math.random() < .5) { const a = t * 9 + Math.random() * 6; spark(PLUG[0] + Math.cos(a) * 6, PLUG[1] - 4 + Math.sin(a) * 2, "#bff4ff", -Math.sin(a) * 10, -3, .5); }
+  if (bot.job === "air" && Math.random() < .3) spark(bot.x + (Math.random() - .5) * 8, bot.y - 16, "#e6f6ff", (Math.random() - .5) * 10, -6, .4);
 }
 function stepBucket(bot, dt) {
   const u = usageOf("five"), sec = secsLeft(u);
@@ -1029,7 +1078,7 @@ function nodePath(from, room) {
   return [from];
 }
 
-const STAY_HOME = new Set(["brain-bot", "daily-brief", "research-bot"]);
+const STAY_HOME = new Set(["brain-bot", "daily-brief", "research-bot", "diver-bot", "bucket-bot"]);
 function wants(bot) {
   const st = bot.a.state;
   if (bot.id === IDEA_ID) return st === "working" ? "idea" : "brain";
@@ -1829,7 +1878,7 @@ const CAM = { mode: "map", room: null, id: null, x: W / 2, y: H / 2, z: 0, padR:
 const MROOMS = [   // camera order for the arrows, short name, what the room is for
   ["core", "BEACON"], ["briefing", "BRIEFING", "Daily brief and test checks."], ["map", "MAP ROOM", "MAP BOT plans the content roadmap here."], ["mail", "MAIL", "Business mail."],
   ["tower", "TOWER", "Posting robots work here."], ["brain", "BRAIN", "Your Second Brain notes."], ["lounge", "LOUNGE"], ["workshop", "WORKSHOP", "Renders and editing."],
-  ["idea", "IDEA LAB", "Stream, skit and vlog ideas."], ["flood", "5-HOUR"], ["pump", "PUMP", "BUCKET BOT empties the water until the reset."], ["week", "WEEKLY"], ["track", "SPEEDWAY", "MAP BOT's race track."]];
+  ["idea", "IDEA LAB", "Stream, skit and vlog ideas."], ["flood", "5-HOUR"], ["pump", "PUMP", "BUCKET BOT empties the water until the reset."], ["week", "WEEKLY", "DIVER BOT pulls the plug until the weekly reset."], ["track", "SPEEDWAY", "MAP BOT's race track."]];
 const MNAME = Object.fromEntries(MROOMS), MABOUT = Object.fromEntries(MROOMS.map(r => [r[0], r[2] || ""]));
 const roomColor = id => id === "track" ? "#ff9f43" : ROOMS[id].color;
 const el = id => document.getElementById(id), root = document.documentElement;
