@@ -10,7 +10,7 @@
   const b64 = s => btoa(unescape(encodeURIComponent(s)));
   // Taps (check-offs, MAP BOT's pick, clearing an alert) are saved as small files in the private folder. The PC copies them
   // into HQ within a minute, or when it's turned on. Until then this page shows them as if they were done already.
-  const TAPS = ["/brief-check", "/map-pick", "/alert-done", "/mail-check"];
+  const TAPS = ["/brief-check", "/map-pick", "/alert-done", "/mail-check", "/idea-answer"];
   let pend = []; try { pend = JSON.parse(localStorage.getItem("hq-taps") || "[]"); } catch (e) {}
   const keep = () => localStorage.setItem("hq-taps", JSON.stringify(pend));
   const file = (path, branch) => real(API + path + "?ref=" + branch, { cache: "no-cache", headers: head(), signal: AbortSignal.timeout(15000) });
@@ -51,6 +51,13 @@
     for (const p of pend) if (p.path === "/mail-check") { const x = m.mails.find(x => x.id === p.data.mail); if (x) x.done = !!p.data.done; }
     return m;
   }
+  const SAYS = { yes: "YES", more: "MORE LIKE THIS", new: "NO - try something new", seen: "seen, no answer yet" };
+  function ideasFix(b) {
+    if (!b || !b.ideas) return b; b = structuredClone(b);
+    for (const p of pend) if (p.path === "/idea-answer") { const x = b.ideas.find(x => x.key === p.data.key);
+      if (x && (!x.answer || x.mine)) { x.answer = p.data.pick === "undo" ? "" : SAYS[p.data.pick] || x.answer; x.mine = !!x.answer; } }
+    return b;
+  }
   const lastPick = () => [...pend].reverse().find(p => p.path === "/map-pick");
   function statusFix(s, d) {
     const bot = id => s.agents.find(a => a.id === id && a.state === "needs_you");
@@ -63,6 +70,11 @@
     if (mb && d.mailbox && /LEFT TO CHECK/.test(mb.tag)) {
       const left = mailFix(d.mailbox).mails.filter(m => !m.done).length;
       if (left) mb.tag = `${left} EMAIL${left > 1 ? "S" : ""} LEFT TO CHECK`; else { mb.state = "idle"; mb.tag = "ALL MAIL CHECKED"; }
+    }
+    const ib = bot("idea-lab");
+    if (ib && d.ideas && /TO READ/.test(ib.tag)) {
+      const left = ideasFix(d.ideas).ideas.filter(x => !x.answer).length;
+      if (left) ib.tag = `${left} NEW IDEA${left > 1 ? "S" : ""} TO READ`; else { ib.state = "idle"; ib.tag = "ALL IDEAS ANSWERED"; }
     }
     const pick = lastPick(), kart = bot("content-roadmap-refresh");
     if (pick && kart) { kart.state = "done"; kart.tag = "THIS WEEK: " + String(pick.data.pick).toUpperCase(); }
@@ -94,6 +106,7 @@
     if (path === "/brief") return d.brief[q.get("d")] ? json(briefFix(d.brief[q.get("d")])) : json({}, 404);
     if (path === "/mapq.json") return d.mapq ? json(mapFix(d.mapq)) : json({}, 404);
     if (path === "/mailbox.json") return json(mailFix(d.mailbox));
+    if (path === "/ideas.json") return d.ideas ? json(ideasFix(d.ideas)) : json({}, 404);
     if (path === "/note") return json(q.get("p") === "Content Roadmap.md" && d.roadmap ? { rel: "Content Roadmap.md", name: "Content Roadmap", text: d.roadmap } : { rel: "", name: "On your PC", text: "This note stays on your PC. Only the Content Roadmap is online." });
     if (path === "/brain.json") return json({ notes: d.roadmap ? [{ name: "Content Roadmap", rel: "Content Roadmap.md", folder: "", links: [], changed: "", size: d.roadmap.length }] : [], log: [] });
     if (path === "/tv.json") return json({ items: [] });                  // the videos stay on the PC

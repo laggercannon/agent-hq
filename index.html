@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="hq-build" content="1797395366">
+<meta name="hq-build" content="1797395498">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VF1jcGKGlJHhTlC/Jd85WhLiD1tgCoZ1BfxrRraDg10='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lNcCVQBNMIEcrU9vo4VjX+KNK/5ZSKbUnwAdXPT3T+E='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Pro VisioNz HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1866,15 +1866,15 @@ const IDEA_SAID = { "YES": "👍 You approved this one. IDEA BOT writes a full p
   "NO - try something new": "🔄 Try something new. IDEA BOT drops it and skips this kind.", "seen, no answer yet": "✓ Read it, no answer yet." };
 async function openIdeas() {
   let b = null; try { const r = await fetch("/ideas.json", { cache: "no-store" }); if (r.ok) b = await r.json(); } catch (e) {}
-  if (!b || !b.ideas) { openBox("ilab", "Idea Lab", "", `<h1>IDEA BOT's ideas</h1><p class="dim">${window.HQ_ONLINE ? "The ideas stay on your PC. Open HQ on the PC to read and answer them." : "No new ideas yet. IDEA BOT writes 3 every Monday and Thursday around 1 PM."}</p>${window.HQ_ONLINE ? "" : `<div class="acts"><button data-open="Idea Lab.md">Open the whole Idea Lab</button></div>`}`); return; }
+  if (!b || !b.ideas) { openBox("ilab", "Idea Lab", "", `<h1>IDEA BOT's ideas</h1><p class="dim">${window.HQ_ONLINE ? "No new ideas yet. IDEA BOT writes 3 every Monday and Thursday around 1 PM." : "No new ideas yet. IDEA BOT writes 3 every Monday and Thursday around 1 PM."}</p>${window.HQ_ONLINE ? "" : `<div class="acts"><button data-open="Idea Lab.md">Open the whole Idea Lab</button></div>`}`); return; }
   const open = b.ideas.filter(x => !x.answer), done = b.ideas.filter(x => x.answer);
   const card = x => `<div class="chk idea ${x.answer ? "on" : ""}"><div>${renderMd(x.md)}
     ${x.answer ? `<p class="said">${esc(IDEA_SAID[x.answer] || "You wrote: " + x.answer)}</p>${x.mine ? `<p><button data-idea="${x.key}" data-pick="undo">↩ Undo</button></p>` : ""}`
       : `<p class="ibtns">${IDEA_BTNS.map(([k, l]) => `<button data-idea="${x.key}" data-pick="${k}">${l}</button>`).join("")}</p>`}</div></div>`;
   openBox("ilab", "Idea Lab", b.day, `<h1>${open.length ? `${open.length} new idea${open.length > 1 ? "s" : ""} from IDEA BOT` : "All ideas answered ✓"}</h1>
-    ${b.first ? renderMd(b.first) : ""}<p class="dim">Tap a button under each idea. It goes in your Idea Lab note, and IDEA BOT reads it on his next run.</p>
+    ${b.first ? renderMd(b.first) : ""}<p class="dim">Tap a button under each idea. It goes in your Idea Lab note${window.HQ_ONLINE ? " when your PC is on" : ""}, and IDEA BOT reads it on his next run.</p>
     ${open.map(card).join("")}${done.length ? `<h2>Already answered</h2>${done.map(card).join("")}` : ""}
-    <div class="acts"><button data-open="Idea Lab.md">Open the whole Idea Lab</button></div>`);
+    ${window.HQ_ONLINE ? "" : `<div class="acts"><button data-open="Idea Lab.md">Open the whole Idea Lab</button></div>`}`);
 }
 async function answerIdea(n) {
   const { idea, pick } = n.dataset, was = n.textContent;
