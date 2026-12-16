@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="hq-build" content="1797395498">
+<meta name="hq-build" content="1797437333">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lNcCVQBNMIEcrU9vo4VjX+KNK/5ZSKbUnwAdXPT3T+E='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/yNOhjxqvbJN+z/+qJIu0clTHrjIX6DsBpcE7bqjYEM='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Pro VisioNz HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -428,7 +428,7 @@ function room(id, rm) {
   for (const [cx, cy] of [[rm.x, rm.y], [rm.x + rm.w - 8, rm.y], [rm.x, rm.y + rm.h - 8], [rm.x + rm.w - 8, rm.y + rm.h - 8]]) {
     R(b, cx, cy, 8, 8, "#0b0e14"); R(b, cx + 2, cy + 2, 4, 4, rm.color);
   }
-  const doors = { briefing: [[192 - t, 96, t, 16]], mail: [[320, 96, t, 16], [496 - t, 96, t, 16]], map: [[296 - t, 34, t, 18]], core: [[208, 96, t, 16], [304 - t, 96, t, 16], [248, 160 - t, 16, t]],
+  const doors = { briefing: [[192 - t, 96, t, 16]], mail: [[320, 96, t, 16], [496 - t, 96, t, 16], [320, 40, t, 16]], map: [[296 - t, 34, t, 18]], core: [[208, 96, t, 16], [304 - t, 96, t, 16], [248, 160 - t, 16, t]],
                   workshop: [[224 - t, 216, t, 16]], tower: [[288, 216, t, 16], [496 - t, 216, t, 16], [300, 272 - t, 16, t]], pump: [[300, 288, 16, t]], idea: [[268, 232, 12, t]],
                   brain: [[512, 96, t, 16], [512, 216, t, 16], [592 - t, 216, t, 16]], lounge: [[608, 216, t, 16]] }[id] || [];
   for (const [x, y, w, h] of doors) R(b, x, y, w, h, "#1e232d");
@@ -493,7 +493,7 @@ function spark(x, y, col, vx, vy, life) { parts.push({ x, y, vx, vy, life, max: 
 
 function stepBot(bot, dt) {
   if (bot.id === KART_ID) return stepKart(bot, dt);
-  if (bot.id === VAN_ID) return stepVan(bot, dt);
+  if (bot.id === VAN_ID && stepVan(bot, dt)) return;
   if (stepTrip(bot, dt)) return;
   if (bot.id === "bucket-bot") return stepBucket(bot, dt);
   if (bot.id === DIVER_ID) return stepDiver(bot, dt);
@@ -629,7 +629,7 @@ function drawBot(bot, t) {
         back = bot.seated || planning;
   const fx = Math.round(bot.x), fy = Math.round(bot.y) - (bot.seated ? 4 : 0);
   const working = a.state === "working", riding = kartDriving(bot);
-  if (bot.id === VAN_ID) { drawVan(bot, fx, fy, t); return; }
+  if (bot.id === VAN_ID && riding) { drawVan(bot, fx, fy, t); return; }
   if (riding) {
     drawKart(fx, fy, bot.dir || "R", t, bot, bot.odo);
     if (selected === a.id) { g.strokeStyle = "#fff"; g.lineWidth = 1; g.strokeRect(fx - 13.5, fy - 25.5, 27, 27); }
@@ -1167,7 +1167,7 @@ function drawTrack() {
   }
   for (let i = 0; i < 8; i++) for (let j = 0; j < 22; j += 2) if (i % 2 === 0) { R(b, 351 + i, -17 + j, 2, 2, (i + j) / 2 % 2 ? "#f4f4f4" : "#111318"); }
   for (let i = 0; i < 3; i++) { R(b, 338 - i * 12, i % 2 ? -1 : -12, 1, 5, "#cfd6e2"); R(b, 334 - i * 12, i % 2 ? -1 : -12, 4, 1, "#cfd6e2"); }
-  R(b, 297, 5, 23, 51, "#2b303a"); R(b, 297, 8, 1, 47, "#aab3c2"); R(b, 318, 8, 1, 47, "#aab3c2");
+  R(b, 297, 5, 23, 51, "#2b303a"); R(b, 297, 8, 1, 47, "#aab3c2"); R(b, 318, 8, 1, 32, "#aab3c2");
   for (let y = 9; y < 34; y += 8) { R(b, 308, y, 1, 4, "#ffd24a"); }
   for (let x = 298; x < 318; x += 4) { R(b, x, 53, 2, 3, "#d8323c"); R(b, x + 2, 53, 2, 3, "#e8e8e8"); }
   for (const [x, w] of STANDS) { R(b, x, -35, w, 14, "#1a2030"); R(b, x, -29, w, 1, "#2c3650"); R(b, x, -23, w, 2, "#56627a"); }
@@ -1280,16 +1280,51 @@ function drawKart(x, y, dir, t, rider, odo) {
   else { K(3, -6 - jig, 2, 2, "#fff6c9"); K(11, -6 - jig, 2, 2, "#fff6c9"); K(7, -7 - jig, 2, 4, yel); }
   K(-1, -6, 3, 6, tire); K(14, -6, 3, 6, tire); K(-1, -5 + spin * 2, 3, 1, "#3a4050"); K(14, -5 + spin * 2, 3, 1, "#3a4050");
 }
-const kartDriving = bot => bot.id === VAN_ID || bot.id === KART_ID && (bot.mode === "drive" || bot.mode === "home" || bot.mode === "out");
+const kartDriving = bot => (bot.id === VAN_ID || bot.id === KART_ID) && (bot.mode === "drive" || bot.mode === "home" || bot.mode === "out" || bot.mode === undefined && bot.id === VAN_ID);
 const VAN_ID = "bot-mail", VAN_GAP = 42, PAPERS = [];
+const PARK = [PIT_X, 30], VAN_DOOR = [[310, 48], [330, 48], [340, 64]];
 function stepVan(bot, dt) {
+  const need = bot.a.state === "working" || bot.a.state === "needs_you";
+  if (bot.mode === undefined) {
+    if (need) { bot.mode = "room"; bot.zone = "mail"; bot.dir = "D"; } else bot.mode = "drive";
+  }
+  bot.moving = false;
+  if (bot.mode === "drive" && need) { bot.mode = "home"; bot.path = null; }
+  if (bot.mode === "home" && !need && !bot.path) bot.mode = "drive";
+  if (bot.mode === "room" && !need) { bot.mode = "walkout"; bot.path = [...VAN_DOOR].reverse(); bot.route = null; }
+  if (bot.mode === "drive") return driveVan(bot, dt);
+  if (bot.mode === "home") {
+    if (!bot.path) {
+      const left = ((PIT_S - bot.s) % TRACK_LEN + TRACK_LEN) % TRACK_LEN;
+      if (left > 6) { kartRace(bot, Math.min(dt, Math.max(.002, left / 400)), left < 70 ? 70 : 160); return true; }
+      bot.path = [PARK];
+    }
+    if (kartGo(bot, bot.path[0], 50, dt)) { bot.dir = "D"; bot.mode = "walkin"; bot.path = [...VAN_DOOR]; [bot.x, bot.y] = [PARK[0] + 2, PARK[1] + 8]; }
+    return true;
+  }
+  if (bot.mode === "walkin") {
+    if (walkTo(bot, bot.path[0][0], bot.path[0][1], 40, dt)) { bot.path.shift(); if (!bot.path.length) { bot.mode = "room"; bot.zone = "mail"; bot.tx = null; bot.path = null; } }
+    return true;
+  }
+  if (bot.mode === "walkout") {
+    if (walkTo(bot, bot.path[0][0], bot.path[0][1], 40, dt)) { bot.path.shift(); if (!bot.path.length) { [bot.x, bot.y] = PARK; bot.mode = "out"; bot.path = PIT_OUT().slice(1); } }
+    return true;
+  }
+  if (bot.mode === "out") {
+    if (kartGo(bot, bot.path[0], 50, dt)) { bot.path.shift(); if (!bot.path.length) { bot.mode = "drive"; bot.path = null; bot.s = PIT_S; bot.v = 40; } }
+    return true;
+  }
+  return false;
+}
+function driveVan(bot, dt) {
   const k = bots[KART_ID], follow = k && k.a && k.mode === "drive" && k.s !== undefined;
   if (bot.s === undefined) { bot.s = follow ? (k.s - VAN_GAP + TRACK_LEN) % TRACK_LEN : Math.random() * TRACK_LEN; bot.v = 90; bot.toss = 1.5; }
   let top = 100;
   if (follow) { let gap = ((k.s - bot.s) % TRACK_LEN + TRACK_LEN) % TRACK_LEN; if (gap > TRACK_LEN - 150) gap -= TRACK_LEN;
     top = Math.max(40, Math.min(200, 125 + (gap - VAN_GAP) * 1.6)); }
   kartRace(bot, dt, top);
-  if ((bot.toss -= dt) <= 0) { bot.toss = bot.a.state === "working" ? .5 + Math.random() * .6 : 1.3 + Math.random() * 1.7; tossPaper(bot); }
+  if ((bot.toss = (bot.toss ?? 1.5) - dt) <= 0) { bot.toss = 1.3 + Math.random() * 1.7; tossPaper(bot); }
+  return true;
 }
 function tossPaper(bot) {
   const p = trackAt(bot.s), out = 15 + Math.random() * 6, along = 6 + Math.random() * 10;
@@ -1311,8 +1346,8 @@ function drawPapers(t, dt) {
     g.restore();
   }
 }
-function drawVan(bot, x, y, t) {
-  const a = bot.a, dir = bot.dir || "R", jig = bot.moving ? Math.floor(t * 10) % 2 : 0, spin = Math.floor((bot.odo || 0) / 2) % 2, door = (bot.threw -= 1 / 60) > 0;
+function drawVan(bot, x, y, t, parked) {
+  const a = bot.a, dir = parked ? "D" : bot.dir || "R", jig = bot.moving && !parked ? Math.floor(t * 10) % 2 : 0, spin = Math.floor((bot.odo || 0) / 2) % 2, door = (bot.threw -= 1 / 60) > 0;
   const BR = "#e9edf3", BRL = "#ffffff", DK = "#2a3550", GOLD = "#2a4fb0", RED = "#d8323c", GL = "#9fdcff", TIRE = "#14161c", col = a.color;
   const blink = a.state === "needs_you" && Math.floor(t * 4) % 2, AMB = blink ? "#ff9f43" : null;
   if (dir === "L" || dir === "R") {
@@ -1332,14 +1367,14 @@ function drawVan(bot, x, y, t) {
     R(g, x - 9, y - 1, 18, 2, "rgba(0,0,0,.45)");
     K(0, -18, 16, 14, BR); K(0, -18, 16, 1, BRL); K(0, -8, 16, 1, GOLD); K(0, -7, 16, 1, RED); K(0, -5, 16, 1, DK);
     if (back) { K(7, -16, 1, 10, DK); K(2, -16, 4, 3, GL); K(10, -16, 4, 3, GL); K(0, -9, 2, 2, "#ff3b5c"); K(14, -9, 2, 2, "#ff3b5c"); }
-    else { K(2, -16, 12, 5, GL); K(6, -15, 4, 4, col); K(7, -14, 2, 1, "#e9fbff"); K(5, -7, 6, 2, DK); K(1, -7, 3, 2, "#fff6c9"); K(12, -7, 3, 2, "#fff6c9"); }
+    else { K(2, -16, 12, 5, GL); if (!parked) { K(6, -15, 4, 4, col); K(7, -14, 2, 1, "#e9fbff"); } K(5, -7, 6, 2, DK); K(1, -7, 3, 2, "#fff6c9"); K(12, -7, 3, 2, "#fff6c9"); }
     if (AMB) { K(0, -18, 1, 1, AMB); K(15, -18, 1, 1, AMB); }
     R(g, x - 9, y - 5, 3, 5, TIRE); R(g, x + 6, y - 5, 3, 5, TIRE); R(g, x - 9, y - 4 + spin * 2, 3, 1, "#3a4050"); R(g, x + 6, y - 4 + spin * 2, 3, 1, "#3a4050");
   }
-  if (selected === a.id) { g.strokeStyle = "#fff"; g.lineWidth = 1; g.strokeRect(x - 14.5, y - 21.5, 29, 23); }
+  if (selected === a.id && !parked) { g.strokeStyle = "#fff"; g.lineWidth = 1; g.strokeRect(x - 14.5, y - 21.5, 29, 23); }
 }
 function drawVanText(c) {
-  const bot = bots[VAN_ID]; if (!bot || !bot.a || bot.s === undefined) return;
+  const bot = bots[VAN_ID]; if (!bot || !bot.a || bot.s === undefined || !kartDriving(bot)) return;
   const need = bot.a.state === "needs_you", txt = need ? "MAIL BOT: " + bot.a.tag : "MAIL BOT";
   c.font = `bold ${fpx(3.1, 9)}px Consolas, monospace`;
   const w = c.measureText(txt).width + 8, x = Math.max((-OX) * S + w / 2, Math.min((W + OX) * S - w / 2, bot.x * S)), y = (bot.y - 26.5) * S, kh = MOB.matches ? fpx(3.1, 9) * 1.3 : S * 4.4;
@@ -1985,7 +2020,7 @@ const MROOMS = [   // camera order for the arrows, short name, what the room is 
 const MNAME = Object.fromEntries(MROOMS), MABOUT = Object.fromEntries(MROOMS.map(r => [r[0], r[2] || ""]));
 const roomColor = id => id === "track" ? "#ff9f43" : ROOMS[id].color;
 const el = id => document.getElementById(id), root = document.documentElement;
-const botRoom = bot => bot.id === VAN_ID ? "track" : bot.id === KART_ID ? (bot.mode === undefined || kartDriving(bot) ? "track" : "map") : bot.zone || wants(bot);
+const botRoom = bot => bot.id === VAN_ID ? (kartDriving(bot) ? "track" : "mail") : bot.id === KART_ID ? (bot.mode === undefined || kartDriving(bot) ? "track" : "map") : bot.zone || wants(bot);
 const botsIn = id => Object.values(bots).filter(x => x.a && botRoom(x) === id);
 const crewIds = () => STATUS ? STATUS.agents.map(a => a.id).filter(id => bots[id]) : [];
 function focusRoom() { return CAM.mode === "follow" ? (bots[CAM.id] ? botRoom(bots[CAM.id]) : null) : CAM.mode === "map" ? null : CAM.room; }
@@ -2221,6 +2256,7 @@ function frame(now) {
   for (const [x, y] of SEATS) things.push([y + .5, () => drawSeat(x, y)]);
   things.push([READ_SEAT[1] + .5, () => drawReadDesk(t)]);
   things.push([RS_SEAT[1] + .5, () => drawResearchDesk(t)]);
+  const vb = bots[VAN_ID]; if (vb && vb.a && !kartDriving(vb)) things.push([PARK[1], () => drawVan(vb, PARK[0], PARK[1], t, true)]);
   things.sort((p, q) => p[0] - q[0]).forEach(p => p[1]());
   if (MOB.matches) stepCam(dt);
   sndSteps(dt);
