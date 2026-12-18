@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="hq-build" content="1797437333">
+<meta name="hq-build" content="1797630276">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/yNOhjxqvbJN+z/+qJIu0clTHrjIX6DsBpcE7bqjYEM='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zjL2qSBQTF1waRgoYEDO4h+MsYQzq2yMRCt9yQpyY+k='; style-src 'unsafe-inline'; img-src 'self' data: https://static-cdn.jtvnw.net; connect-src 'self' data: https://api.github.com wss://irc-ws.chat.twitch.tv; frame-src https://player.twitch.tv about:; media-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Pro VisioNz HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -140,7 +140,7 @@
   #reader .allok { max-width: 860px; padding: 10px 14px; background: #0e2418; border-left: 4px solid #5cff9d; color: #bff5d4; } #reader .dimsec { color: #a9b9b2; }
   /* MAP BOT's question + the mailbox (same box, each with its own color) */
   #reader.ask { --rc: #ff9f43; } #reader.mail { --rc: #ff6ad5; } #reader.ilab { --rc: #8fb4ff; }
-  #reader:is(.ask,.mail,.ilab) { border-color: var(--rc); box-shadow: 0 0 24px color-mix(in srgb, var(--rc) 25%, transparent); } #reader:is(.ask,.mail,.ilab) :is(#robs,#rback) { display: none; }
+  #reader:is(.ask,.mail,.ilab,.money) { border-color: var(--rc); box-shadow: 0 0 24px color-mix(in srgb, var(--rc) 25%, transparent); } #reader:is(.ask,.mail,.ilab,.money) :is(#robs,#rback) { display: none; }
   #reader:is(.ask,.mail,.ilab) .bar { background: #15101a; border-color: #3a2a3c; } #reader:is(.ask,.mail,.ilab) .bar b, #reader:is(.ask,.mail,.ilab) #md h1 { color: var(--rc); } #reader:is(.ask,.mail,.ilab) .bar small { color: #a894a8; }
   #reader:is(.ask,.mail,.ilab) button, .hqb { background: #1d1824; color: #f3e9f1; border: 1px solid color-mix(in srgb, var(--rc) 45%, #222); }
   #reader:is(.ask,.mail,.ilab) button:hover, .hqb:hover { background: #2b2235; }
@@ -309,7 +309,8 @@ const ROOMS = {
   flood:    { x: 16,  y: 288, w: 264, h: 104, color: "#4aa8ff", title: "5-HOUR USAGE", stations: [], walk: [0,0,0,0], pads: [], tank: true },
   pump:     { x: 288, y: 288, w: 112, h: 104, color: "#4aa8ff", title: "PUMP ROOM", stations: [], walk: [302,362,386,376], pads: [[344,368]] },
   week:     { x: 408, y: 288, w: 184, h: 104, color: "#3fd0c9", title: "WEEKLY USAGE", stations: [], walk: [0,0,0,0], pads: [], tank: true },
-  lounge:   { x: 608, y: 16,  w: 184, h: 376, color: "#ff7ab0", title: "LOUNGE", stations: [], walk: [0,0,0,0], pads: [], tank: true }
+  lounge:   { x: 608, y: 16,  w: 184, h: 320, color: "#ff7ab0", title: "LOUNGE", stations: [], walk: [0,0,0,0], pads: [], tank: true },
+  finance:  { x: 608, y: 344, w: 184, h: 48,  color: "#ffd24a", title: "FINANCE VAULT", tdx: -48, spot: [724,378], stations: [], walk: [680,372,776,382], pads: [], tank: true }
 };
 const NB = { x: 121, y: 22, w: 54, h: 30 };
 const HOLO = [552, 114];
@@ -352,6 +353,7 @@ function drawBackground() {
   corridor(496, 96, 16, 16, "h"); corridor(496, 216, 16, 16, "h");
   corridor(300, 272, 16, 16, "v");
   corridor(592, 216, 16, 16, "h");
+  corridor(616, 336, 16, 8, "v");
 
   for (const [id, rm] of Object.entries(ROOMS)) room(id, rm);
   const P = ROOMS;
@@ -386,6 +388,7 @@ function drawBackground() {
   drawLoungeRoom();
   drawMapRoom();
   drawIdeaRoom();
+  drawFinanceRoom();
   for (const rm of Object.values(P)) for (const [sx, sy] of rm.stations) {
     R(b, sx - 9, sy - 23, 18, 9, "#252c3c"); R(b, sx - 9, sy - 23, 18, 2, "#36405a");
     R(b, sx - 6, sy - 31, 12, 8, "#0b0e14");
@@ -430,7 +433,7 @@ function room(id, rm) {
   }
   const doors = { briefing: [[192 - t, 96, t, 16]], mail: [[320, 96, t, 16], [496 - t, 96, t, 16], [320, 40, t, 16]], map: [[296 - t, 34, t, 18]], core: [[208, 96, t, 16], [304 - t, 96, t, 16], [248, 160 - t, 16, t]],
                   workshop: [[224 - t, 216, t, 16]], tower: [[288, 216, t, 16], [496 - t, 216, t, 16], [300, 272 - t, 16, t]], pump: [[300, 288, 16, t]], idea: [[268, 232, 12, t]],
-                  brain: [[512, 96, t, 16], [512, 216, t, 16], [592 - t, 216, t, 16]], lounge: [[608, 216, t, 16]] }[id] || [];
+                  brain: [[512, 96, t, 16], [512, 216, t, 16], [592 - t, 216, t, 16]], lounge: [[608, 216, t, 16], [616, 336 - t, 16, t]], finance: [[616, 344, 16, t]] }[id] || [];
   for (const [x, y, w, h] of doors) R(b, x, y, w, h, "#1e232d");
 }
 
@@ -610,6 +613,10 @@ OUTFITS["idea-lab"] = { T: "#eef2f8", A: "#dfe5ef", P: "#3a4a6b", layers: [
   { x: 3, y: 2, rows: ["kkkkkk", "k.kk.k", "kkkkkk"], pal: { k: "#2b3550" } },
   { x: 5, y: 6, rows: ["bb", "bb", "..", "bb"], pal: { b: "#8fb4ff" } },
   { item: true, x: 10, y: 5, rows: [".cc..", "pppp.", "pkkp.", "pppp.", "pkpp.", "pppp."], pal: { c: "#9aa6bd", p: "#ffe9a8", k: "#7a5638" } } ] };
+OUTFITS["money-bot"] = { T: "#2a3a2e", A: "#2a3a2e", P: "#1d2620", layers: [
+  { x: 1, y: -1, rows: ["gggggggg..", "gggggggggg"], pal: { g: "#3fd06a" } },
+  { x: 3, y: 7, rows: ["y....y", ".y..y.", "..yy.."], pal: { y: "#ffd24a" } },
+  { item: true, x: 10, y: 6, rows: [".kk.", "bbbb", "b\u0024bb", "bbbb"], pal: { k: "#7a5638", b: "#c9a26a", "$": "#2f8f4a" } } ] };
 OUTFITS["diver-bot"] = { T: "#1a1e2e", A: "#1a1e2e", P: "#1a1e2e", layers: [
   { x: 2, y: 1, rows: ["yyyyyyyy", "ygwggggy", "yggggggy"], pal: { y: "#ffcf33", g: "#bff4ff", w: "#ffffff" } },
   { x: 10, y: -4, rows: ["o.", "o.", "o.", "o.", "oo"], pal: { o: "#ff7a1f" } },
@@ -829,7 +836,7 @@ const ROLE = {
   "bot-pink": "Pink hoodie", "bot-hoodie": "TikTok hoodie", "bot-robe": "Hooded robe",
   "render-bot": "Blacksmith", "edit-bot": "Headphones", "irl-coach": "Coach",
   "brain-bot": "Librarian", "content-roadmap-refresh": "Go-kart ranger", "bucket-bot": "Raincoat", "idea-lab": "Lab coat",
-  "research-bot": "Nerd - web research", "diver-bot": "Scuba diver - weekly usage",
+  "research-bot": "Nerd - web research", "money-bot": "Banker - money", "diver-bot": "Scuba diver - weekly usage",
 };
 document.getElementById("crew").addEventListener("click", ev => {
   const d = ev.target.closest("[data-id]"); if (d && MOB.matches) follow(d.dataset.id); else if (d) { selected = d.dataset.id; renderPanel(); }
@@ -888,7 +895,7 @@ view.addEventListener("click", ev => {
   if (p === "news") { openBrief(0); return; }
   if (p === "roadmap") { mOpen("map"); return; }
   if (p === "mailbox") { openMail(); return; }
-  if ((p === KART_ID || p === MAIL_ID || p === "daily-brief" || p === IDEA_ID) && needsYou(p)) mOpen(p === KART_ID ? "mapq" : p === MAIL_ID ? "mail" : p === IDEA_ID ? "ideas" : "brief");
+  if ((p === KART_ID || p === MAIL_ID || p === "daily-brief" || p === IDEA_ID || p === "money-bot") && needsYou(p)) mOpen(p === KART_ID ? "mapq" : p === MAIL_ID ? "mail" : p === IDEA_ID ? "ideas" : p === "money-bot" ? "money" : "brief");
   if (p === "ideas") { openIdeas(); return; }
   selected = p; if (p) showTab("hq"); renderPanel();
 });
@@ -1064,14 +1071,14 @@ function renderUsage(u) {
 }
 document.getElementById("use").onclick = () => { if (MOB.matches) return goRoom("flood"); selected = "bucket-bot"; renderPanel(); };
 const SCREEN = { x: 616, y: 26, w: 168, h: 94.5 };
-const SEATS = []; for (const y of [274, 308, 342, 376]) for (const x of [652, 708, 764]) SEATS.push([x, y]);
+const SEATS = []; for (const y of [250, 282, 314]) for (const x of [652, 708, 764]) SEATS.push([x, y]);
 const AISLE = 624;
 const CHATBOX = { x: 638, y: 143, w: 148, h: 86 };
 const NODES = { bf: [184,104,"briefing"], cl: [218,104,"core"], cs: [256,148,"core"], cr: [294,104,"core"], ml: [330,104,"mail"], mr: [486,104,"mail"],
-  bt: [524,104,"brain"], bl: [524,224,"brain"], br: [580,224,"brain"], hub: [256,224,"hall"], ws: [214,224,"workshop"], tl: [300,224,"tower"],
+  bt: [524,104,"brain"], bl: [524,224,"brain"], br: [580,224,"brain"], hub: [256,224,"hall"], ws: [214,224,"workshop"], tl: [300,224,"tower"], fv: [624,358,"finance"],
   tr: [486,224,"tower"], tp: [308,262,"tower"], pp: [308,300,"pump"], lg: [AISLE,224,"lounge"], il: [274,242,"idea"], ih: [274,224,"hall"] };
 const LINKS = {};
-for (const e of "bf-cl cl-cs cs-cr cr-ml ml-mr mr-bt bt-bl bl-br cs-hub hub-ws hub-ih ih-tl ih-il tl-tr tr-bl tl-tp tp-pp br-lg".split(" ")) {
+for (const e of "bf-cl cl-cs cs-cr cr-ml ml-mr mr-bt bt-bl bl-br cs-hub hub-ws hub-ih ih-tl ih-il tl-tr tr-bl tl-tp tp-pp br-lg lg-fv".split(" ")) {
   const [p, q] = e.split("-"); (LINKS[p] = LINKS[p] || []).push(q); (LINKS[q] = LINKS[q] || []).push(p); }
 const nodeDist = (p, q) => Math.hypot(NODES[p][0] - NODES[q][0], NODES[p][1] - NODES[q][1]);
 
@@ -1085,7 +1092,7 @@ function nodePath(from, room) {
   return [from];
 }
 
-const STAY_HOME = new Set(["brain-bot", "daily-brief", "research-bot", "diver-bot", "bucket-bot"]);
+const STAY_HOME = new Set(["brain-bot", "daily-brief", "research-bot", "diver-bot", "bucket-bot", "money-bot"]);
 function wants(bot) {
   const st = bot.a.state;
   if (bot.id === IDEA_ID) return st === "working" || st === "needs_you" ? "idea" : "brain";
@@ -1487,11 +1494,16 @@ function drawIdeaLab(t) {
   drawBulb(261, 251, wait ? Math.floor(t * 3) % 2 : work || Math.sin(t * .8) > -.6);
 }
 
+function drawFinanceRoom() {
+  R(b, 642, 352, 28, 32, "#3a3f4a"); R(b, 644, 354, 24, 28, "#6b7280"); R(b, 648, 358, 16, 20, "#9aa3b2"); R(b, 655, 360, 2, 16, "#3a3f4a"); R(b, 648, 367, 16, 2, "#3a3f4a"); R(b, 654, 366, 4, 4, "#ffd24a");
+  for (const [x, y] of [[690,378],[697,378],[693,374]]) { R(b, x, y, 7, 4, "#c99a1a"); R(b, x, y, 7, 1, "#ffe27a"); }
+  for (const [x, y, h] of [[754,372,10],[764,375,7],[774,369,13]]) { R(b, x, y, 7, h, "#2f8f4a"); for (let i = 0; i < h; i += 2) R(b, x, y + i, 7, 1, "#46c06a"); R(b, x + 2, y + 1, 3, 1, "#e9f7d0"); }
+}
 function drawLoungeRoom() {
   R(b, 614, 22, 172, 102, "#05070b"); R(b, 612, 124, 176, 3, "#3a2f52"); R(b, 614, 127, 172, 2, "#1a1428");
   R(b, 616, 26, 168, 95, "#000");
-  for (let y = 176; y < 384; y += 8) for (let x = 634; x < 784; x += 8) R(b, x, y, 8, 8, (x + y) / 8 % 2 ? "#2a1830" : "#24142a");
-  for (let y = 180; y < 384; y += 12) { R(b, 616, y, 2, 2, "#ffb03a"); R(b, 631, y, 1, 2, "#6a4a1a"); }
+  for (let y = 176; y < 328; y += 8) for (let x = 634; x < 784; x += 8) R(b, x, y, 8, 8, (x + y) / 8 % 2 ? "#2a1830" : "#24142a");
+  for (let y = 180; y < 328; y += 12) { R(b, 616, y, 2, 2, "#ffb03a"); R(b, 631, y, 1, 2, "#6a4a1a"); }
   R(b, 616, 140, 16, 22, "#c4202f"); R(b, 618, 143, 12, 10, "#ffe9a8"); R(b, 616, 140, 16, 2, "#ffffff"); for (const [x, y] of [[619,148],[622,146],[626,149],[624,151],[628,147]]) R(b, x, y, 2, 2, "#ffffff");
   R(b, 616, 170, 15, 24, "#1f4fb8"); R(b, 618, 173, 7, 13, "#9fe2ff"); R(b, 627, 174, 2, 6, "#ffd24a"); R(b, 618, 188, 8, 3, "#0b0e14"); for (let i = 0; i < 3; i++) R(b, 619, 175 + i * 4, 5, 2, ["#ff3b5c","#5cff9d","#ffb03a"][i]);
 }
@@ -1839,7 +1851,7 @@ document.getElementById("sel").addEventListener("click", e => { const n = e.targ
 const MAIL_ID = "bot-mail", SPONSORS = { toString: () => window.HQ_SPONSORS || "#" };
 let MAIL = { mails: [] };
 const needsYou = id => { const a = STATUS && STATUS.agents.find(x => x.id === id); return a && a.state === "needs_you" ? a : null; };
-const botBtn = a => ({ "daily-brief": ["brief", "📰 " + briefLabel()], [KART_ID]: ["mapq", needsYou(KART_ID) ? "❓ Answer MAP BOT" : "🎬 Pick this week's video"], [MAIL_ID]: ["mail", "📬 Open the mailbox"], [IDEA_ID]: ["ideas", "💡 Read the new ideas"] })[a.id];
+const botBtn = a => ({ "daily-brief": ["brief", "📰 " + briefLabel()], [KART_ID]: ["mapq", needsYou(KART_ID) ? "❓ Answer MAP BOT" : "🎬 Pick this week's video"], [MAIL_ID]: ["mail", "📬 Open the mailbox"], [IDEA_ID]: ["ideas", "💡 Read the new ideas"], "money-bot": ["money", "💰 My bills"] })[a.id];
 const hqPost = (url, data) => fetch(url, { method: "POST", headers: { "X-HQ": "1" }, body: JSON.stringify(data) }).then(r => r.ok, () => false);
 function openBox(cls, title, when, html) {
   const box = document.getElementById("reader"), md = document.getElementById("md");
@@ -1891,7 +1903,7 @@ function copyText(s) {
 }
 document.getElementById("md").addEventListener("click", async e => {
   const n = e.target.closest("button"); if (!n) return; const d = n.dataset;
-  if (d.check) checkBrief(n); else if (d.mcheck) checkMail(n); else if (d.idea) answerIdea(n); else if (d.pick) savePick(d.pick); else if (d.open) mOpen(d.open); else if (d.close) closeReader();
+  if (d.check) checkBrief(n); else if (d.mcheck) checkMail(n); else if (d.bill) payBill(n); else if (d.idea) answerIdea(n); else if (d.pick) savePick(d.pick); else if (d.open) mOpen(d.open); else if (d.close) closeReader();
   else if (d.copy) n.textContent = copyText(n.closest("details").querySelector(".rtxt").textContent) ? "Copied ✓" : "Couldn't copy";
   else if (d.sponsors) { const was = n.textContent; n.disabled = true; n.textContent = await hqPost("/open-sponsors", {}) ? "Opening…" : "That didn't work. Try again"; setTimeout(() => { n.disabled = false; n.textContent = was; }, 4000); }
   else if (d.clear) { n.disabled = true; if (await hqPost("/alert-done", { id: d.clear })) { closeReader(); poll(); } else { n.disabled = false; n.textContent = "That didn't work. Try again"; } }
@@ -1916,6 +1928,25 @@ async function answerIdea(n) {
   for (const b2 of n.closest(".idea").querySelectorAll("button")) b2.disabled = true;
   if (!await hqPost("/idea-answer", { key: idea, pick })) { for (const b2 of n.closest(".idea").querySelectorAll("button")) b2.disabled = false; n.textContent = "Try again"; setTimeout(() => { n.textContent = was; }, 2500); return; }
   const md = document.getElementById("md"), top = md.scrollTop; await openIdeas(); md.scrollTop = top;
+  poll();
+}
+async function openMoney() {
+  let m = null; try { const r = await fetch("/money.json", { cache: "no-store" }); if (r.ok) m = await r.json(); } catch (e) {}
+  if (!m || !m.bills) { openBox("money", "Bills", "", `<h1>MONEY BOT's bills</h1><p class="dim">${window.HQ_ONLINE ? "No bills synced yet. Your PC sends them when it's on." : "No money summary yet. Follow README.md in the Finance folder."}</p>`); return; }
+  const day = d => d ? new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "no date";
+  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const open = m.bills.filter(b => !b.paid), paid = m.bills.filter(b => b.paid);
+  const row = b => `<div class="chk ${b.paid ? "on" : ""}"><div><p><strong>${esc(b.name)}</strong>${b.amount != null ? ` · $${Math.round(b.amount).toLocaleString("en-US")}` : ""}</p>
+    <p class="dim">due ${day(b.due)}${!b.paid && b.due && b.due < today ? " · <strong>past due</strong>" : ""}</p></div>
+    <button data-bill="${b.key}" data-to="${b.paid ? "" : "1"}">${b.paid ? "↩ Undo" : "✓ Paid"}</button></div>`;
+  openBox("money", "Bills", m.month, `<h1>${open.length ? `${open.length} bill${open.length > 1 ? "s" : ""} to pay` : "All bills paid ✓"}</h1>
+    <p class="dim">Tap ✓ Paid when a bill is paid. MONEY BOT's alert moves on to the next one.${window.HQ_ONLINE ? " Your PC saves it when it's on." : ""} HQ never pays anything.</p>
+    ${open.map(row).join("")}${paid.length ? `<h2>Paid</h2>${paid.map(row).join("")}` : ""}`);
+}
+async function payBill(n) {
+  const { bill, to } = n.dataset, was = n.textContent; n.disabled = true;
+  if (!await hqPost("/money-paid", { key: bill, paid: !!to })) { n.disabled = false; n.textContent = "Try again"; setTimeout(() => { n.textContent = was; }, 2500); return; }
+  const md = document.getElementById("md"), top = md.scrollTop; await openMoney(); md.scrollTop = top;
   poll();
 }
 async function checkMail(n) {
@@ -2016,7 +2047,7 @@ const CAM = { mode: "map", room: null, id: null, x: W / 2, y: H / 2, z: 0, padR:
 const MROOMS = [   // camera order for the arrows, short name, what the room is for
   ["core", "BEACON"], ["briefing", "BRIEFING", "Daily brief and test checks."], ["map", "MAP ROOM", "MAP BOT plans the content roadmap here."], ["mail", "MAIL", "Business mail."],
   ["tower", "TOWER", "Posting robots work here."], ["brain", "BRAIN", "Your Second Brain notes."], ["lounge", "LOUNGE"], ["workshop", "WORKSHOP", "Renders and editing."],
-  ["idea", "IDEA LAB", "Stream, skit and vlog ideas."], ["flood", "5-HOUR"], ["pump", "PUMP", "BUCKET BOT empties the water until the reset."], ["week", "WEEKLY", "DIVER BOT pulls the plug until the weekly reset."], ["track", "SPEEDWAY", "MAP BOT's race track. MAIL BOT follows him in his mail van, throwing newspapers."]];
+  ["idea", "IDEA LAB", "Stream, skit and vlog ideas."], ["finance", "VAULT", "MONEY BOT counts your money. Your numbers stay on this PC."], ["flood", "5-HOUR"], ["pump", "PUMP", "BUCKET BOT empties the water until the reset."], ["week", "WEEKLY", "DIVER BOT pulls the plug until the weekly reset."], ["track", "SPEEDWAY", "MAP BOT's race track. MAIL BOT follows him in his mail van, throwing newspapers."]];
 const MNAME = Object.fromEntries(MROOMS), MABOUT = Object.fromEntries(MROOMS.map(r => [r[0], r[2] || ""]));
 const roomColor = id => id === "track" ? "#ff9f43" : ROOMS[id].color;
 const el = id => document.getElementById(id), root = document.documentElement;
@@ -2165,7 +2196,7 @@ function mTap(e) {
   if (r[0] !== focusRoom()) return goRoom(r[0]);
   const q = MBTN[r[0]]; if (q) mOpen(q[0]);
 }
-function mOpen(what) { what === "notes" ? mSheet("brain") : what === "tv" ? tvOpen(true) : what === "brief" ? openBrief(0) : what === "mail" ? openMail() : what === "ideas" ? openIdeas() : what === "mapq" || what === "map" && needsYou(KART_ID) ? openMapQ() : openNote(what === "map" ? "Content Roadmap.md" : what); }
+function mOpen(what) { what === "notes" ? mSheet("brain") : what === "tv" ? tvOpen(true) : what === "brief" ? openBrief(0) : what === "mail" ? openMail() : what === "ideas" ? openIdeas() : what === "money" ? openMoney() : what === "mapq" || what === "map" && needsYou(KART_ID) ? openMapQ() : openNote(what === "map" ? "Content Roadmap.md" : what); }
 el("mprev").onclick = () => mStep(-1); el("mnext").onclick = () => mStep(1);
 el("mnav").onclick = e => { const n = e.target.closest("button"); if (n) n.dataset.s ? mSheet(n.dataset.s) : goMap(); };
 for (const id of ["mwho", "mchips", "mbody"]) el(id).addEventListener("click", e => {

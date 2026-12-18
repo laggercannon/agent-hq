@@ -10,7 +10,7 @@
   const b64 = s => btoa(unescape(encodeURIComponent(s)));
   // Taps (check-offs, MAP BOT's pick, clearing an alert) are saved as small files in the private folder. The PC copies them
   // into HQ within a minute, or when it's turned on. Until then this page shows them as if they were done already.
-  const TAPS = ["/brief-check", "/map-pick", "/alert-done", "/mail-check", "/idea-answer"];
+  const TAPS = ["/brief-check", "/map-pick", "/alert-done", "/mail-check", "/idea-answer", "/money-paid"];
   let pend = []; try { pend = JSON.parse(localStorage.getItem("hq-taps") || "[]"); } catch (e) {}
   const keep = () => localStorage.setItem("hq-taps", JSON.stringify(pend));
   const file = (path, branch) => real(API + path + "?ref=" + branch, { cache: "no-cache", headers: head(), signal: AbortSignal.timeout(15000) });
@@ -58,6 +58,11 @@
       if (x && (!x.answer || x.mine)) { x.answer = p.data.pick === "undo" ? "" : SAYS[p.data.pick] || x.answer; x.mine = !!x.answer; } }
     return b;
   }
+  function moneyFix(m) {
+    if (!m || !m.bills) return m; m = structuredClone(m);
+    for (const p of pend) if (p.path === "/money-paid") { const x = m.bills.find(x => x.key === p.data.key); if (x) x.paid = !!p.data.paid; }
+    return m;
+  }
   const lastPick = () => [...pend].reverse().find(p => p.path === "/map-pick");
   function statusFix(s, d) {
     const bot = id => s.agents.find(a => a.id === id && a.state === "needs_you");
@@ -75,6 +80,13 @@
     if (ib && d.ideas && /TO READ/.test(ib.tag)) {
       const left = ideasFix(d.ideas).ideas.filter(x => !x.answer).length;
       if (left) ib.tag = `${left} NEW IDEA${left > 1 ? "S" : ""} TO READ`; else { ib.state = "idle"; ib.tag = "ALL IDEAS ANSWERED"; }
+    }
+    const mo = bot("money-bot");
+    if (mo && d.money && / DUE |OVERDUE/.test(mo.tag)) {   // the next unpaid bill due within 5 days (same rule as on the PC)
+      const day = x => Math.round((new Date(x + "T12:00") - new Date(new Date().toDateString() + " 12:00")) / 864e5);
+      const b = moneyFix(d.money).bills.find(b => !b.paid && b.due && day(b.due) >= -3 && day(b.due) <= 5);
+      if (!b) { mo.state = "idle"; mo.tag = "BILLS UP TO DATE"; }
+      else { const n = day(b.due); mo.tag = b.name.toUpperCase() + (n < 0 ? " OVERDUE" : " DUE " + (n === 0 ? "TODAY" : n === 1 ? "TOMORROW" : `IN ${n} DAYS`)); }
     }
     const pick = lastPick(), kart = bot("content-roadmap-refresh");
     if (pick && kart) { kart.state = "done"; kart.tag = "THIS WEEK: " + String(pick.data.pick).toUpperCase(); }
@@ -106,6 +118,7 @@
     if (path === "/brief") return d.brief[q.get("d")] ? json(briefFix(d.brief[q.get("d")])) : json({}, 404);
     if (path === "/mapq.json") return d.mapq ? json(mapFix(d.mapq)) : json({}, 404);
     if (path === "/mailbox.json") return json(mailFix(d.mailbox));
+    if (path === "/money.json") return d.money ? json(moneyFix(d.money)) : json({}, 404);
     if (path === "/ideas.json") return d.ideas ? json(ideasFix(d.ideas)) : json({}, 404);
     if (path === "/note") return json(q.get("p") === "Content Roadmap.md" && d.roadmap ? { rel: "Content Roadmap.md", name: "Content Roadmap", text: d.roadmap } : { rel: "", name: "On your PC", text: "This note stays on your PC. Only the Content Roadmap is online." });
     if (path === "/brain.json") return json({ notes: d.roadmap ? [{ name: "Content Roadmap", rel: "Content Roadmap.md", folder: "", links: [], changed: "", size: d.roadmap.length }] : [], log: [] });
